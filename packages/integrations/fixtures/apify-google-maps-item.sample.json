@@ -1,18 +1,29 @@
 {
-  "title": "Padaria Pão Dourado",
-  "address": "Rua das Flores, 123",
+  "title": "Metalúrgica Exemplo",
+  "categoryName": "Metallurgy company",
+  "address": "Rua das Indústrias, 100 - Distrito Industrial, Campinas - SP, 13000-000, Brazil",
+  "neighborhood": "Distrito Industrial",
   "city": "Campinas",
-  "state": "SP",
-  "phoneUnformatted": "+5519912345678",
-  "phone": "(19) 91234-5678",
-  "website": "https://paodouradopadaria.com.br",
-  "categoryName": "Padaria",
-  "categories": ["Padaria", "Confeitaria"],
-  "totalScore": 4.6,
-  "reviewsCount": 128,
-  "placeId": "ChIJn8_random_place_id_123",
-  "url": "https://www.google.com/maps/place/?q=place_id:ChIJn8_random_place_id_123",
-  "searchString": "padaria em Campinas, SP",
-  "location": { "lat": -22.9099, "lng": -47.0626 },
-  "permanentlyClosed": false
+  "postalCode": "13000-000",
+  "state": "São Paulo",
+  "countryCode": "BR",
+  "website": "http://metalurgica-exemplo.com.br/",
+  "phone": "+55 19 3000-0000",
+  "phoneUnformatted": "+551930000000",
+  "location": {
+    "lat": -22.9000000,
+    "lng": -47.0600000
+  },
+  "totalScore": 5,
+  "permanentlyClosed": false,
+  "temporarilyClosed": false,
+  "placeId": "ChIJexamplePlaceId0001",
+  "categories": [
+    "Metallurgy company"
+  ],
+  "reviewsCount": 1,
+  "url": "https://www.google.com/maps/search/?api=1&query=Metal%C3%BArgica%20Exemplo&query_place_id=ChIJexamplePlaceId0001",
+  "searchString": "Metalúrgica",
+  "rank": 2,
+  "isAdvertisement": false
 }

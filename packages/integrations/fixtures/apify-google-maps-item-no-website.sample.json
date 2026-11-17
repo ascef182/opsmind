@@ -1,0 +1,28 @@
+{
+  "title": "Metalúrgica Modelo",
+  "categoryName": "Metallurgy company",
+  "address": "Rua Modelo, 200 - Centro, Campinas - SP, 13010-000, Brazil",
+  "neighborhood": "Centro",
+  "city": "Campinas",
+  "postalCode": "13010-000",
+  "state": "São Paulo",
+  "countryCode": "BR",
+  "phone": "",
+  "phoneUnformatted": "",
+  "location": {
+    "lat": -22.9050000,
+    "lng": -47.0650000
+  },
+  "totalScore": null,
+  "permanentlyClosed": false,
+  "temporarilyClosed": false,
+  "placeId": "ChIJexamplePlaceId0002",
+  "categories": [
+    "Metallurgy company"
+  ],
+  "reviewsCount": null,
+  "url": "https://www.google.com/maps/search/?api=1&query=Metal%C3%BArgica%20Modelo&query_place_id=ChIJexamplePlaceId0002",
+  "searchString": "Metalúrgica",
+  "rank": 15,
+  "isAdvertisement": false
+}
