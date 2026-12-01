@@ -126,7 +126,8 @@ flowchart LR
   papel restrito de RLS → lint → typecheck → testes unitários → testes e2e.
 - **Suíte de avaliação da IA** (`pnpm --filter api eval`): sobe a aplicação inteira e roda o chat contra as APIs reais
   da Anthropic e da OpenAI em 4 categorias: acerto de tool, grounding de RAG, alucinação (com modelo juiz) e prompt
-  injection. No CI ela roda como job próprio quando as chaves de API estão configuradas no repositório.
+  injection. Ela roda localmente, com as minhas chaves; no CI o job existe, mas fica desligado de propósito, porque
+  este repositório público não guarda chaves de API.
 
 ## Como usei o Claude Code
 
