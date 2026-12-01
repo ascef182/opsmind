@@ -135,17 +135,10 @@ jobs:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: pnpm
-
       # Sem as chaves cadastradas a suite não tem como rodar; pular com aviso no
-      # resumo é mais honesto que um job vermelho em todo push.
+      # resumo é mais honesto que um job vermelho em todo push. Vem antes do
+      # setup do Node: sem install, o cache do pnpm não existe e o post-step do
+      # setup-node falharia ao tentar salvá-lo.
       - name: Check API keys
         id: keys
         run: |
@@ -155,6 +148,18 @@ jobs:
             echo "present=false" >> "$GITHUB_OUTPUT"
             echo "Eval pulado: ANTHROPIC_API_KEY/OPENAI_API_KEY não cadastradas nos secrets do repositório." >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - if: steps.keys.outputs.present == 'true'
+        uses: actions/checkout@v4
+
+      - if: steps.keys.outputs.present == 'true'
+        uses: pnpm/action-setup@v4
+
+      - if: steps.keys.outputs.present == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
 
       - if: steps.keys.outputs.present == 'true'
         run: pnpm install --frozen-lockfile
