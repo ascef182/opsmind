@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { DELIVERY_MODE_LABELS, DELIVERY_MODES, parseReaisToCents } from '@opsmind/shared-types';
-import { usePncpDocuments, useUpdateDeliveryPlan } from '@/lib/opsgov/use-dispensa-plan';
-import type { DeliveryMode, OpportunityDetail } from '@/lib/opsgov/types';
+import { usePncpDocuments, useReadEdital, useUpdateDeliveryPlan } from '@/lib/opsgov/use-dispensa-plan';
+import { useAddRequirement } from '@/lib/opsgov/use-procurement';
+import type { DeliveryMode, EditalReading, OpportunityDetail } from '@/lib/opsgov/types';
 import { brl, centsToReaisInput, fmtDate } from '@/lib/finance/format';
 import { ApiError } from '@/lib/api-client';
 import { Button } from '@/components/ui/button';
@@ -75,6 +76,113 @@ function DeliveryForm({ organizationId, o }: { organizationId: string; o: Opport
   );
 }
 
+/** Sugestão da IA a partir dos PDFs do PNCP. Nada é gravado até a pessoa confirmar o que quer aproveitar. */
+function EditalReadingPanel({ organizationId, o }: { organizationId: string; o: OpportunityDetail }) {
+  const read = useReadEdital(organizationId, o.id);
+  const update = useUpdateDeliveryPlan(organizationId, o.id);
+  const addRequirement = useAddRequirement(organizationId, o.id);
+  const [result, setResult] = useState<EditalReading | null>(null);
+  const [chosen, setChosen] = useState<Set<string>>(new Set());
+  const [error, setError] = useState<string | null>(null);
+  const [applied, setApplied] = useState(false);
+
+  async function run() {
+    setError(null);
+    setApplied(false);
+    try {
+      const r = await read.mutateAsync();
+      setResult(r);
+      setChosen(new Set(r.requiredDocuments));
+    } catch (e) {
+      setError(e instanceof ApiError || e instanceof Error ? e.message : 'Não foi possível ler o edital.');
+    }
+  }
+
+  async function apply() {
+    if (!result) return;
+    setError(null);
+    try {
+      const patch: Record<string, unknown> = {};
+      if (result.deliveryAddress && !o.delivery.address) patch.address = result.deliveryAddress;
+      if (result.deliveryDeadlineDays !== null && o.delivery.deadlineDays === null) patch.deadlineDays = result.deliveryDeadlineDays;
+      if (result.notes && !o.delivery.notes) patch.notes = result.notes;
+      if (Object.keys(patch).length > 0) await update.mutateAsync(patch);
+      const existing = new Set(o.requirements.map((r) => r.description.trim().toLowerCase()));
+      for (const description of chosen) {
+        if (existing.has(description.toLowerCase())) continue;
+        await addRequirement.mutateAsync({ type: 'DOCUMENTO', description });
+      }
+      setApplied(true);
+    } catch (e) {
+      setError(e instanceof ApiError || e instanceof Error ? e.message : 'Não foi possível aplicar.');
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3 rounded-md bg-ink-900/40 p-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button size="sm" variant="secondary" isLoading={read.isPending} onClick={run}>
+          Ler edital com IA
+        </Button>
+        <span className="text-xs text-muted-foreground">Lê os PDFs do PNCP e sugere entrega e documentos. Gasta alguns centavos de IA por leitura.</span>
+      </div>
+      <FormError message={error} />
+      {result && (
+        <div className="flex flex-col gap-2 text-sm">
+          <p className="text-xs text-muted-foreground">
+            Li: {result.documentsRead.join(' · ')}
+            {result.truncated && ' (documento longo: li só o começo)'} · custo US$ {result.costUsd.toFixed(3)}. Confira antes de aplicar: a IA pode errar.
+          </p>
+          {[
+            ['Endereço de entrega', result.deliveryAddress, result.evidence.deliveryAddress],
+            ['Prazo de entrega', result.deliveryDeadlineDays === null ? null : `${result.deliveryDeadlineDays} dias`, result.evidence.deliveryDeadlineDays],
+            ['Prazo de pagamento do órgão', result.paymentDeadlineDays === null ? null : `${result.paymentDeadlineDays} dias`, result.evidence.paymentDeadlineDays],
+          ].map(([label, value, evidence]) => (
+            <p key={label as string}>
+              <span className="text-muted-foreground">{label}: </span>
+              {value ?? 'o edital não diz'}
+              {evidence && <span className="block text-xs text-muted-foreground [overflow-wrap:anywhere]">“{evidence}”</span>}
+            </p>
+          ))}
+          {result.notes && (
+            <p>
+              <span className="text-muted-foreground">Atenção: </span>
+              {result.notes}
+            </p>
+          )}
+          {result.requiredDocuments.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <span className="text-muted-foreground">Documentos exigidos (marque os que entram no checklist):</span>
+              {result.requiredDocuments.map((d) => (
+                <label key={d} className="flex items-start gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={chosen.has(d)}
+                    onChange={(e) => {
+                      const next = new Set(chosen);
+                      if (e.target.checked) next.add(d);
+                      else next.delete(d);
+                      setChosen(next);
+                    }}
+                  />
+                  <span className="[overflow-wrap:anywhere]">{d}</span>
+                </label>
+              ))}
+            </div>
+          )}
+          <div className="flex items-center gap-3">
+            <Button size="sm" isLoading={update.isPending || addRequirement.isPending} onClick={apply}>
+              Aplicar na entrega e no checklist
+            </Button>
+            {applied && <span className="text-xs text-positive-500">Aplicado. Só preenche o que estava vazio.</span>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Entrega e anexos do edital: o que decide se dá para cumprir a dispensa. */
 export function DeliveryPlanCard({ organizationId, o, canWrite }: { organizationId: string; o: OpportunityDetail; canWrite: boolean }) {
   const docs = usePncpDocuments(organizationId, o.id, o.source === 'PNCP');
@@ -96,6 +204,7 @@ export function DeliveryPlanCard({ organizationId, o, canWrite }: { organization
           {docs.data && docs.data.length === 0 && <p className="text-sm text-muted-foreground">Nenhum anexo publicado.</p>}
         </div>
       )}
+      {canWrite && o.source === 'PNCP' && <EditalReadingPanel organizationId={organizationId} o={o} />}
       {canWrite ? (
         <DeliveryForm key={JSON.stringify(o.delivery)} organizationId={organizationId} o={o} />
       ) : (

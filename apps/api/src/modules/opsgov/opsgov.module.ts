@@ -12,6 +12,11 @@ import { ComplianceService } from './compliance.service';
 import { DispensaRadarController } from './dispensa-radar.controller';
 import { DispensaRadarService } from './dispensa-radar.service';
 import { PNCP_GATEWAY, PncpGatewayService } from '@opsmind/integrations';
+import { BudgetService } from '../ai/services/budget.service';
+import { AiOneShotRunner } from '../ai/services/ai-one-shot-runner';
+import { AI_GATEWAY } from '../ai/gateway/ai-gateway.interface';
+import { ClaudeGatewayService } from '../ai/gateway/claude-gateway.service';
+import { EditalReaderService } from './edital-reader.service';
 import { SupplierInquiriesService } from './supplier-inquiries.service';
 import { DispensaPlanController } from './dispensa-plan.controller';
 import { DispensaPlanService } from './dispensa-plan.service';
@@ -46,6 +51,11 @@ import { TechnicalCertificatesService } from './technical-certificates.service';
     FulfillmentService,
     SupplierInquiriesService,
     DispensaPlanService,
+    EditalReaderService,
+    // Mesmo motivo de LeadsModule: AiModule importa OpsGovModule, então não dá para importar AiModule de volta.
+    BudgetService,
+    AiOneShotRunner,
+    { provide: AI_GATEWAY, useClass: ClaudeGatewayService },
     { provide: PNCP_GATEWAY, useFactory: () => new PncpGatewayService() },
     TenantGuard,
     RolesGuard,

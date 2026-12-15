@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../api-client';
 import { opsgovRoot } from './use-company';
-import type { DeliveryPlan, OpportunityDetail, PncpDocument } from './types';
+import type { DeliveryPlan, EditalReading, OpportunityDetail, PncpDocument } from './types';
 
 const base = (organizationId: string, opportunityId: string) => `/organizations/${organizationId}/opsgov/procurement/${opportunityId}`;
 
@@ -31,5 +31,11 @@ export function useApplyStandardChecklist(organizationId: string, opportunityId:
   return useMutation({
     mutationFn: () => apiFetch<OpportunityDetail>(`${base(organizationId, opportunityId)}/standard-checklist`, { method: 'POST', body: {} }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: opsgovRoot(organizationId) }),
+  });
+}
+
+export function useReadEdital(organizationId: string, opportunityId: string) {
+  return useMutation({
+    mutationFn: () => apiFetch<EditalReading>(`${base(organizationId, opportunityId)}/read-edital`, { method: 'POST', body: {} }),
   });
 }
