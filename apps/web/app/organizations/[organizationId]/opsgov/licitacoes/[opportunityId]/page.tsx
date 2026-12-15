@@ -45,6 +45,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field } from '@/components/finance/finance-ui';
 import { DocumentField, DocumentLink } from '@/components/opsgov/document-field';
 import { DispensaItemCalculator } from '@/components/opsgov/dispensa-calculator';
+import { ItemQuotes } from '@/components/opsgov/item-quotes';
 import { ProcurementStatusPill, ReadinessBar, labelOptions } from '@/components/opsgov/procurement-ui';
 import { cn } from '@/lib/utils';
 
@@ -78,11 +79,16 @@ function ItemsCard({ organizationId, o, canCalculate }: { organizationId: string
               </span>
               {canCalculate && (
                 <Button size="sm" variant="ghost" onClick={() => setOpenItem(openItem === item.id ? null : item.id)}>
-                  {openItem === item.id ? 'Fechar' : 'Calcular margem'}
+                  {openItem === item.id ? 'Fechar' : 'Cotações e margem'}
                 </Button>
               )}
             </div>
-            {openItem === item.id && <DispensaItemCalculator organizationId={organizationId} item={item} />}
+            {openItem === item.id && (
+              <>
+                <ItemQuotes organizationId={organizationId} opportunityId={o.id} item={item} />
+                <DispensaItemCalculator organizationId={organizationId} item={item} />
+              </>
+            )}
           </li>
         ))}
       </ul>
@@ -591,7 +597,7 @@ export default function LicitacaoPage() {
             </dd>
           </div>
         </dl>
-        {o.notes && <p className="whitespace-pre-line rounded-md bg-ink-900/40 p-3 text-sm text-muted-foreground">{o.notes}</p>}
+        {o.notes && <p className="whitespace-pre-line rounded-md bg-ink-900/40 p-3 text-sm text-muted-foreground [overflow-wrap:anywhere]">{o.notes}</p>}
         {canWrite && <StatusActions organizationId={organizationId} o={o} />}
       </Card>
 

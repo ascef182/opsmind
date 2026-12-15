@@ -633,3 +633,36 @@ export interface SicafProfile {
 }
 
 export type SicafProfileInput = Partial<Omit<SicafProfile, 'updatedAt'>>;
+
+export interface Supplier {
+  id: string;
+  name: string;
+  cnpj: string | null;
+  email: string | null;
+  phone: string | null;
+  website: string | null;
+  paymentTermDays: number;
+  notes: string | null;
+}
+
+export interface SupplierQuote {
+  id: string;
+  supplier: { id: string; name: string };
+  unitCostCents: number;
+  freightCents: number;
+  paymentTermDays: number;
+  validUntil: string | null;
+  url: string | null;
+  notes: string | null;
+  createdAt: string;
+  evaluation: DispensaMarginResult | null;
+}
+
+export interface SupplierQuoteInput {
+  supplierId: string;
+  unitCostCents: number;
+  freightCents?: number;
+  paymentTermDays: number;
+  validUntil?: string | null;
+  url?: string | null;
+}
