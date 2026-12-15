@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../api-client';
 import { opsgovRoot } from './use-company';
-import type { Supplier, SupplierInquiry, SupplierInquiryInput, SupplierQuote, SupplierQuoteInput } from './types';
+import type { Supplier, SupplierSearchResult, SupplierInquiry, SupplierInquiryInput, SupplierQuote, SupplierQuoteInput } from './types';
 
 const base = (organizationId: string) => `/organizations/${organizationId}/opsgov`;
 const quotesKey = (organizationId: string, itemId: string) => [...opsgovRoot(organizationId), 'quotes', itemId];
@@ -22,6 +22,22 @@ export function useCreateSupplier(organizationId: string) {
     mutationFn: (input: { name: string; paymentTermDays?: number; website?: string | null }) =>
       apiFetch<Supplier>(`${base(organizationId)}/suppliers`, { method: 'POST', body: input }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [...opsgovRoot(organizationId), 'suppliers'] }),
+  });
+}
+
+export function useCreateSupplierFull(organizationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { name: string; website?: string | null; email?: string | null; phone?: string | null; cnpj?: string | null; notes?: string | null }) =>
+      apiFetch<Supplier>(`${base(organizationId)}/suppliers`, { method: 'POST', body: input }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...opsgovRoot(organizationId), 'suppliers'] }),
+  });
+}
+
+export function useSupplierSearch(organizationId: string, opportunityId: string, itemId: string) {
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<SupplierSearchResult>(`${base(organizationId)}/procurement/${opportunityId}/items/${itemId}/supplier-search`, { method: 'POST' }),
   });
 }
 

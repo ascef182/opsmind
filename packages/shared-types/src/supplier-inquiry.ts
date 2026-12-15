@@ -40,7 +40,7 @@ export function buildSupplierInquiryMessage(input: SupplierInquiryMessageInput):
     '1. Vocês têm esse produto (ou equivalente) em estoque?',
     '2. Conseguem entregar no local acima? Qual o prazo e o valor do frete?',
     '3. Qual o preço unitário e a condição de pagamento? Preciso de faturamento (boleto a prazo, 28 dias ou mais), porque o órgão paga só depois do ateste.',
-    '4. Emitem nota fiscal?',
+    '4. Emitem nota fiscal? A venda sai no CNPJ da nossa empresa, e a entrega pode ser direto no endereço do órgão (a nota segue com a mercadoria).',
     '',
     'Obrigada!',
   );

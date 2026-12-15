@@ -644,6 +644,19 @@ export interface Supplier {
   notes: string | null;
 }
 
+export interface SupplierCandidate {
+  title: string;
+  url: string;
+  host: string;
+  marketplace: boolean;
+  contacts: { emails: string[]; phones: string[]; whatsapps: string[]; cnpjs: string[] };
+}
+
+export interface SupplierSearchResult {
+  query: string;
+  candidates: SupplierCandidate[];
+}
+
 export interface SupplierQuote {
   id: string;
   supplier: { id: string; name: string };

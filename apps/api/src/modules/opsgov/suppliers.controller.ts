@@ -1,11 +1,13 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, UseGuards } from '@nestjs/common';
 import { WRITE_ROLES } from '../../shared/constants/roles.constant';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
+import { TransactionTimeout } from '../../shared/decorators/transaction-timeout.decorator';
 import { Roles } from '../../shared/decorators/roles.decorator';
 import { RolesGuard } from '../../shared/guards/roles.guard';
 import { TenantGuard } from '../../shared/guards/tenant.guard';
 import { FINANCE_READ_ROLE } from '../finance/finance.constants';
 import { CreateSupplierDto, CreateSupplierQuoteDto, UpdateSupplierDto, UpsertSupplierInquiryDto } from './dto/supplier.dto';
+import { SupplierDiscoveryService, type SupplierSearchResult } from './supplier-discovery.service';
 import { SupplierInquiriesService, type SupplierInquiryView } from './supplier-inquiries.service';
 import { SuppliersService, type SupplierQuoteView, type SupplierView } from './suppliers.service';
 
@@ -17,6 +19,7 @@ export class SuppliersController {
   constructor(
     private readonly suppliers: SuppliersService,
     private readonly inquiries: SupplierInquiriesService,
+    private readonly discovery: SupplierDiscoveryService,
   ) {}
 
   @Get('suppliers')
@@ -111,5 +114,17 @@ export class SuppliersController {
     @Param('supplierId', ParseUUIDPipe) supplierId: string,
   ): Promise<{ text: string }> {
     return this.inquiries.message(organizationId, opportunityId, itemId, supplierId);
+  }
+
+  // Pesquisa na web: demora (até ~1 min) e só sugere candidatos, nada é cadastrado.
+  @Roles(...WRITE_ROLES)
+  @TransactionTimeout(120_000)
+  @Post('procurement/:opportunityId/items/:itemId/supplier-search')
+  searchSuppliers(
+    @Param('organizationId') organizationId: string,
+    @Param('opportunityId', ParseUUIDPipe) opportunityId: string,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+  ): Promise<SupplierSearchResult> {
+    return this.discovery.search(organizationId, opportunityId, itemId);
   }
 }

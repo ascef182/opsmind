@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { SUPPLIER_INQUIRY_STATUS_LABELS, SUPPLIER_INQUIRY_STATUSES } from '@opsmind/shared-types';
-import { useInquiryMessage, useItemInquiries, useSuppliers, useUpsertInquiry } from '@/lib/opsgov/use-suppliers';
-import type { SupplierInquiry, SupplierInquiryStatus } from '@/lib/opsgov/types';
+import { useCreateSupplierFull, useInquiryMessage, useItemInquiries, useSupplierSearch, useSuppliers, useUpsertInquiry } from '@/lib/opsgov/use-suppliers';
+import type { SupplierCandidate, SupplierInquiry, SupplierInquiryStatus } from '@/lib/opsgov/types';
 import { fmtDate } from '@/lib/finance/format';
 import { ApiError } from '@/lib/api-client';
 import { Button } from '@/components/ui/button';
@@ -160,6 +160,94 @@ function InquiryRow({ organizationId, opportunityId, itemId, q, canWrite }: { or
   );
 }
 
+function CandidateRow({ organizationId, opportunityId, itemId, c, onAdded }: { organizationId: string; opportunityId: string; itemId: string; c: SupplierCandidate; onAdded: () => void }) {
+  const suppliers = useSuppliers(organizationId);
+  const create = useCreateSupplierFull(organizationId);
+  const upsert = useUpsertInquiry(organizationId, opportunityId, itemId);
+  const [error, setError] = useState<string | null>(null);
+  const phone = c.contacts.whatsapps[0] ?? c.contacts.phones[0]?.replace(/\D/g, '') ?? null;
+  const email = c.contacts.emails[0] ?? null;
+  const cnpj = c.contacts.cnpjs[0]?.replace(/\D/g, '') ?? null;
+
+  async function add() {
+    setError(null);
+    try {
+      const existing = (suppliers.data ?? []).find((s) => s.name === c.host);
+      const supplier =
+        existing ??
+        (await create.mutateAsync({
+          name: c.host,
+          website: c.url,
+          email,
+          phone: phone && /^[0-9]{10,13}$/.test(phone) ? phone : null,
+          cnpj,
+          notes: `Achado na busca: ${c.title}`,
+        }));
+      await upsert.mutateAsync({ supplierId: supplier.id, status: 'A_CONTATAR' });
+      onAdded();
+    } catch (e) {
+      setError(errorText(e, 'Não foi possível adicionar.'));
+    }
+  }
+
+  return (
+    <li className="flex flex-col gap-1 py-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <a href={c.url} target="_blank" rel="noopener noreferrer" className="font-medium underline-offset-2 hover:underline [overflow-wrap:anywhere]">
+          {c.host}
+        </a>
+        <Button size="sm" variant="secondary" isLoading={create.isPending || upsert.isPending} onClick={add}>
+          Adicionar à lista
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{c.title}</p>
+      <p className="text-xs text-muted-foreground">
+        {c.marketplace && 'Marketplace: serve de referência de preço, raramente fatura a prazo. '}
+        {[
+          c.contacts.whatsapps[0] && `WhatsApp ${c.contacts.whatsapps[0]}`,
+          c.contacts.phones[0] && `tel ${c.contacts.phones[0]}`,
+          email && email,
+          cnpj && `CNPJ ${c.contacts.cnpjs[0]}`,
+        ]
+          .filter(Boolean)
+          .join(' · ') || (c.marketplace ? '' : 'Sem contato na página inicial: abra o site e procure "fale conosco".')}
+      </p>
+      <FormError message={error} />
+    </li>
+  );
+}
+
+function SupplierSearch({ organizationId, opportunityId, itemId }: { organizationId: string; opportunityId: string; itemId: string }) {
+  const search = useSupplierSearch(organizationId, opportunityId, itemId);
+  const inquiries = useItemInquiries(organizationId, opportunityId, itemId);
+  const [added, setAdded] = useState<Set<string>>(new Set());
+  const asked = new Set((inquiries.data ?? []).map((i) => i.supplier.name));
+  const list = (search.data?.candidates ?? []).filter((c) => !added.has(c.host) && !asked.has(c.host));
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="secondary" isLoading={search.isPending} onClick={() => search.mutate()}>
+          Buscar fornecedores na web
+        </Button>
+        <span className="text-xs text-muted-foreground">Pesquisa quem vende este item. Leva alguns segundos. Nada é cadastrado nem enviado sem você.</span>
+      </div>
+      <FormError message={search.error ? errorText(search.error, 'A busca falhou.') : null} />
+      {search.data && (
+        <>
+          <p className="text-xs text-muted-foreground">Busca: {search.data.query}</p>
+          {list.length === 0 && <p className="text-sm text-muted-foreground">Nenhum candidato novo. Tente de novo mais tarde ou cadastre à mão.</p>}
+          <ul className="flex flex-col divide-y divide-border">
+            {list.map((c) => (
+              <CandidateRow key={c.host} organizationId={organizationId} opportunityId={opportunityId} itemId={itemId} c={c} onAdded={() => setAdded((prev) => new Set(prev).add(c.host))} />
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
 /** Contato com fornecedores para um item: quem foi consultado, se tem o produto, se entrega e como paga. */
 export function ItemInquiries({ organizationId, opportunityId, itemId, canWrite }: { organizationId: string; opportunityId: string; itemId: string; canWrite: boolean }) {
   const inquiries = useItemInquiries(organizationId, opportunityId, itemId);
@@ -201,6 +289,7 @@ export function ItemInquiries({ organizationId, opportunityId, itemId, canWrite 
           </Button>
         </div>
       )}
+      {canWrite && <SupplierSearch organizationId={organizationId} opportunityId={opportunityId} itemId={itemId} />}
       {canWrite && (suppliers.data ?? []).length === 0 && <p className="text-xs text-muted-foreground">Cadastre um fornecedor na cotação abaixo para poder consultá-lo.</p>}
     </div>
   );
