@@ -131,6 +131,8 @@ export type {
   ProcurementStatusChange,
   ProcurementItem,
   DispensaRadarSettings,
+  Supplier,
+  SupplierQuote,
   ProcurementRequirement,
   ProcurementStatus,
   ProcurementModality,
