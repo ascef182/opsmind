@@ -20,6 +20,7 @@ import {
 import {
   CERTIFICATE_TYPE_LABELS,
   OPSGOV_CONVERT_ROLES,
+  OPSGOV_FINANCE_ROLES,
   OPSGOV_WRITE_ROLES,
   PROCUREMENT_MODALITY_LABELS,
   PROCUREMENT_STATUS_LABELS,
@@ -43,8 +44,51 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field } from '@/components/finance/finance-ui';
 import { DocumentField, DocumentLink } from '@/components/opsgov/document-field';
+import { DispensaItemCalculator } from '@/components/opsgov/dispensa-calculator';
 import { ProcurementStatusPill, ReadinessBar, labelOptions } from '@/components/opsgov/procurement-ui';
 import { cn } from '@/lib/utils';
+
+function ItemsCard({ organizationId, o, canCalculate }: { organizationId: string; o: OpportunityDetail; canCalculate: boolean }) {
+  const [openItem, setOpenItem] = useState<string | null>(null);
+  return (
+    <Card className="flex flex-col gap-3 p-5">
+      <div className="flex flex-col gap-0.5">
+        <h2 className="text-h3">Itens</h2>
+        <p className="text-xs text-muted-foreground">Valores estimados pelo órgão. Cada item é disputado separado.</p>
+      </div>
+      <ul className="flex flex-col divide-y divide-border">
+        {o.items.map((item) => (
+          <li key={item.id} className="flex flex-col gap-2 py-3">
+            <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-center md:gap-6">
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-sm">
+                  #{item.number} {item.description}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {item.quantity.toLocaleString('pt-BR')} {item.unit ?? 'un.'}
+                  {item.meEppOnly && ' · exclusivo ME/EPP'}
+                  {item.isMaterial === false && ' · serviço'}
+                </span>
+              </span>
+              <span className="text-sm tabular-nums md:text-right">
+                {item.estimatedTotalCents === null ? '—' : brl(item.estimatedTotalCents)}
+                {item.estimatedUnitCents !== null && (
+                  <span className="block text-xs text-muted-foreground">{brl(item.estimatedUnitCents)}/un.</span>
+                )}
+              </span>
+              {canCalculate && (
+                <Button size="sm" variant="ghost" onClick={() => setOpenItem(openItem === item.id ? null : item.id)}>
+                  {openItem === item.id ? 'Fechar' : 'Calcular margem'}
+                </Button>
+              )}
+            </div>
+            {openItem === item.id && <DispensaItemCalculator organizationId={organizationId} item={item} />}
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
 
 const errorText = (e: unknown, fallback: string) => (e instanceof ApiError || e instanceof Error ? e.message : fallback);
 
@@ -466,6 +510,7 @@ export default function LicitacaoPage() {
   const [editing, setEditing] = useState(false);
   const canWrite = Boolean(membership && OPSGOV_WRITE_ROLES.includes(membership.role));
   const canConvert = Boolean(membership && OPSGOV_CONVERT_ROLES.includes(membership.role));
+  const seesFinance = Boolean(membership && OPSGOV_FINANCE_ROLES.includes(membership.role));
   const back = `/organizations/${organizationId}/opsgov/licitacoes`;
 
   if (opportunity.isLoading) return <Skeleton className="h-96 w-full" />;
@@ -516,7 +561,18 @@ export default function LicitacaoPage() {
           </div>
           <div>
             <dt className="text-xs text-muted-foreground">Prazo da proposta</dt>
-            <dd>{fmtDate(o.proposalDeadline)}</dd>
+            <dd>
+              {o.proposalClosesAt
+                ? new Date(o.proposalClosesAt).toLocaleString('pt-BR', {
+                    timeZone: 'America/Sao_Paulo',
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })
+                : fmtDate(o.proposalDeadline)}
+            </dd>
           </div>
           <div>
             <dt className="text-xs text-muted-foreground">Valor estimado</dt>
@@ -538,6 +594,8 @@ export default function LicitacaoPage() {
         {o.notes && <p className="whitespace-pre-line rounded-md bg-ink-900/40 p-3 text-sm text-muted-foreground">{o.notes}</p>}
         {canWrite && <StatusActions organizationId={organizationId} o={o} />}
       </Card>
+
+      {o.items.length > 0 && <ItemsCard organizationId={organizationId} o={o} canCalculate={seesFinance && isOpen} />}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card className="flex flex-col gap-3 p-5">
