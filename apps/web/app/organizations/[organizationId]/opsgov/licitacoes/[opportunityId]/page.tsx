@@ -46,6 +46,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field } from '@/components/finance/finance-ui';
 import { DocumentField, DocumentLink } from '@/components/opsgov/document-field';
 import { DispensaItemCalculator } from '@/components/opsgov/dispensa-calculator';
+import { ItemInquiries } from '@/components/opsgov/item-inquiries';
 import { ItemQuotes } from '@/components/opsgov/item-quotes';
 import { DeliveryPlanCard } from '@/components/opsgov/delivery-plan-card';
 import { FulfillmentCard } from '@/components/opsgov/fulfillment-card';
@@ -88,6 +89,7 @@ function ItemsCard({ organizationId, o, canCalculate }: { organizationId: string
             </div>
             {openItem === item.id && (
               <>
+                <ItemInquiries organizationId={organizationId} opportunityId={o.id} itemId={item.id} canWrite />
                 <ItemQuotes organizationId={organizationId} opportunityId={o.id} item={item} />
                 <DispensaItemCalculator organizationId={organizationId} item={item} />
               </>

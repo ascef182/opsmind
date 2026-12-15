@@ -279,6 +279,7 @@ model Organization {
   sicafLevels              SicafLevel[]
   fulfillmentEvents        ProcurementFulfillmentEvent[]
   supplierQuotes           SupplierQuote[]
+  supplierInquiries        SupplierInquiry[]
   dispensaRadarSettings    DispensaRadarSettings?
 
   @@map("organizations")
@@ -2451,6 +2452,7 @@ model ProcurementItem {
   organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   opportunity  ProcurementOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
   quotes       SupplierQuote[]
+  inquiries    SupplierInquiry[]
 
   @@unique([opportunityId, number])
   @@index([organizationId])
@@ -2549,8 +2551,9 @@ model Supplier {
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
-  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   quotes       SupplierQuote[]
+  inquiries    SupplierInquiry[]
 
   @@unique([organizationId, name])
   @@map("suppliers")
@@ -2576,6 +2579,32 @@ model SupplierQuote {
 
   @@index([organizationId, itemId])
   @@map("supplier_quotes")
+}
+
+// Contato com um fornecedor sobre um item: se tem o produto, se entrega e em que prazo paga.
+// Cotação (preço) é separada: só existe depois que o fornecedor responde com valor.
+model SupplierInquiry {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  itemId          String    @map("item_id")
+  supplierId      String    @map("supplier_id")
+  status          String    @default("A_CONTATAR")
+  hasProduct      Boolean?  @map("has_product")
+  canDeliver      Boolean?  @map("can_deliver")
+  paymentTermDays Int?      @map("payment_term_days")
+  contactedAt     DateTime? @map("contacted_at") @db.Timestamptz(3)
+  repliedAt       DateTime? @map("replied_at") @db.Timestamptz(3)
+  notes           String?   @db.Text
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  item         ProcurementItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  supplier     Supplier        @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, supplierId])
+  @@index([organizationId, status])
+  @@map("supplier_inquiries")
 }
 
 // Política do radar de dispensas da organização (uma por org, desligada por padrão).

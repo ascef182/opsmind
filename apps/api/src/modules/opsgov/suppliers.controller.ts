@@ -1,11 +1,12 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, UseGuards } from '@nestjs/common';
 import { WRITE_ROLES } from '../../shared/constants/roles.constant';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator';
 import { Roles } from '../../shared/decorators/roles.decorator';
 import { RolesGuard } from '../../shared/guards/roles.guard';
 import { TenantGuard } from '../../shared/guards/tenant.guard';
 import { FINANCE_READ_ROLE } from '../finance/finance.constants';
-import { CreateSupplierDto, CreateSupplierQuoteDto, UpdateSupplierDto } from './dto/supplier.dto';
+import { CreateSupplierDto, CreateSupplierQuoteDto, UpdateSupplierDto, UpsertSupplierInquiryDto } from './dto/supplier.dto';
+import { SupplierInquiriesService, type SupplierInquiryView } from './supplier-inquiries.service';
 import { SuppliersService, type SupplierQuoteView, type SupplierView } from './suppliers.service';
 
 // Cadastro de fornecedor é operacional (WRITE_ROLES). Cotação tem custo e margem:
@@ -13,7 +14,10 @@ import { SuppliersService, type SupplierQuoteView, type SupplierView } from './s
 @UseGuards(TenantGuard, RolesGuard)
 @Controller('organizations/:organizationId/opsgov')
 export class SuppliersController {
-  constructor(private readonly suppliers: SuppliersService) {}
+  constructor(
+    private readonly suppliers: SuppliersService,
+    private readonly inquiries: SupplierInquiriesService,
+  ) {}
 
   @Get('suppliers')
   list(@Param('organizationId') organizationId: string): Promise<SupplierView[]> {
@@ -74,5 +78,38 @@ export class SuppliersController {
     @CurrentUser() user: { id: string },
   ): Promise<void> {
     return this.suppliers.removeQuote(organizationId, opportunityId, itemId, quoteId, { type: 'USER', id: user.id });
+  }
+
+  // Contato com fornecedor não tem preço nem margem: leitura para todos, escrita WRITE_ROLES.
+  @Get('procurement/:opportunityId/items/:itemId/inquiries')
+  listInquiries(
+    @Param('organizationId') organizationId: string,
+    @Param('opportunityId', ParseUUIDPipe) opportunityId: string,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+  ): Promise<SupplierInquiryView[]> {
+    return this.inquiries.list(organizationId, opportunityId, itemId);
+  }
+
+  @Roles(...WRITE_ROLES)
+  @Put('procurement/:opportunityId/items/:itemId/inquiries/:supplierId')
+  upsertInquiry(
+    @Param('organizationId') organizationId: string,
+    @Param('opportunityId', ParseUUIDPipe) opportunityId: string,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+    @Param('supplierId', ParseUUIDPipe) supplierId: string,
+    @CurrentUser() user: { id: string },
+    @Body() dto: UpsertSupplierInquiryDto,
+  ): Promise<SupplierInquiryView> {
+    return this.inquiries.upsert(organizationId, opportunityId, itemId, supplierId, dto, { type: 'USER', id: user.id });
+  }
+
+  @Get('procurement/:opportunityId/items/:itemId/inquiries/:supplierId/message')
+  inquiryMessage(
+    @Param('organizationId') organizationId: string,
+    @Param('opportunityId', ParseUUIDPipe) opportunityId: string,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+    @Param('supplierId', ParseUUIDPipe) supplierId: string,
+  ): Promise<{ text: string }> {
+    return this.inquiries.message(organizationId, opportunityId, itemId, supplierId);
   }
 }
