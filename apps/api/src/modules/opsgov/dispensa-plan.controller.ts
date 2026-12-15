@@ -7,7 +7,7 @@ import { RolesGuard } from '../../shared/guards/roles.guard';
 import { TenantGuard } from '../../shared/guards/tenant.guard';
 import { UpdateDeliveryPlanDto } from './dto/delivery-plan.dto';
 import { TransactionTimeout } from '../../shared/decorators/transaction-timeout.decorator';
-import { EditalReaderService, type EditalReading } from './edital-reader.service';
+import { EditalReaderService, type EditalReading, type EditalTriageResult } from './edital-reader.service';
 import { DispensaPlanService } from './dispensa-plan.service';
 import type { OpportunityDetail } from './procurement.service';
 
@@ -58,5 +58,16 @@ export class DispensaPlanController {
     @CurrentUser() user: { id: string },
   ): Promise<EditalReading> {
     return this.edital.read(organizationId, opportunityId, user.id);
+  }
+
+  // Triagem por regras: só baixa e lê os PDFs, sem IA e sem custo.
+  @Roles(...WRITE_ROLES)
+  @TransactionTimeout(120_000)
+  @Post('triage-edital')
+  triageEdital(
+    @Param('organizationId') organizationId: string,
+    @Param('opportunityId', ParseUUIDPipe) opportunityId: string,
+  ): Promise<EditalTriageResult> {
+    return this.edital.triage(organizationId, opportunityId);
   }
 }

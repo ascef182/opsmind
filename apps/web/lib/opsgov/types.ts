@@ -744,6 +744,18 @@ export interface SupplierInquiryInput {
   notes?: string | null;
 }
 
+export interface EditalTriage {
+  verdict: 'DA_PARA' | 'COM_RESSALVAS' | 'DIFICIL';
+  concerns: string[];
+  positives: string[];
+  findings: Array<{ label: string; value: string; evidence: string | null }>;
+  requiredCertificates: string[];
+  deliveryDays: number | null;
+  paymentDays: number | null;
+  documentsRead: string[];
+  truncated: boolean;
+}
+
 export interface EditalReading {
   documentsRead: string[];
   deliveryAddress: string | null;

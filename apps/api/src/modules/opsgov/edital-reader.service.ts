@@ -1,9 +1,15 @@
 import { BadRequestException, Inject, Injectable, NotFoundException, ServiceUnavailableException, UnprocessableEntityException } from '@nestjs/common';
+import { triageEdital, type EditalTriage } from '@opsmind/shared-types';
 import { PNCP_GATEWAY, type PncpDocument, type PncpGateway } from '@opsmind/integrations';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { AiBudgetExceededException, AiOneShotRunner, AiRefusalException } from '../ai/services/ai-one-shot-runner';
 import { extractPdfText } from '../documents/utils/extract-pdf-text';
+
+export interface EditalTriageResult extends EditalTriage {
+  documentsRead: string[];
+  truncated: boolean;
+}
 
 export interface EditalReading {
   documentsRead: string[];
@@ -48,25 +54,7 @@ export class EditalReaderService {
   ) {}
 
   async read(organizationId: string, opportunityId: string, userId: string): Promise<EditalReading> {
-    const row = await this.prisma.procurementOpportunity.findFirst({
-      where: { id: opportunityId, organizationId },
-      select: { source: true, sourceRef: true },
-    });
-    if (!row) throw new NotFoundException('Licitação não encontrada');
-    const match = row.source === 'PNCP' && row.sourceRef ? CONTROL_NUMBER.exec(row.sourceRef) : null;
-    if (!match) throw new BadRequestException('Só dá para ler o edital de licitações que vieram do PNCP.');
-
-    let docs: PncpDocument[];
-    try {
-      docs = await this.pncp.listDocuments(match[1]!, Number(match[3]), Number(match[2]));
-    } catch {
-      throw new ServiceUnavailableException('O PNCP não respondeu agora. Tente de novo em instantes.');
-    }
-
-    const { text, names, truncated } = await this.collectText(pickDocuments(docs));
-    if (text.trim().length < 200) {
-      throw new UnprocessableEntityException('Não consegui extrair texto dos anexos (podem ser imagens escaneadas). Leia o edital pelo link do PNCP.');
-    }
+    const { text, names, truncated } = await this.loadText(organizationId, opportunityId);
 
     const org = await this.prisma.organization.findUnique({ where: { id: organizationId }, select: { aiMonthlyBudget: true } });
     const { text: answer, costUsd } = await this.runAi({
@@ -91,6 +79,36 @@ export class EditalReaderService {
       metadata: { documents: names.length, costUsd },
     });
     return reading;
+  }
+
+  /** Triagem por regras, sem IA e sem custo: baixa os anexos do PNCP e aplica `triageEdital`. */
+  async triage(organizationId: string, opportunityId: string): Promise<EditalTriageResult> {
+    const { text, names, truncated } = await this.loadText(organizationId, opportunityId);
+    return { ...triageEdital(text), documentsRead: names, truncated };
+  }
+
+  private async loadText(organizationId: string, opportunityId: string): Promise<{ text: string; names: string[]; truncated: boolean }> {
+    const row = await this.prisma.procurementOpportunity.findFirst({
+      where: { id: opportunityId, organizationId },
+      select: { source: true, sourceRef: true },
+    });
+    if (!row) throw new NotFoundException('Licitação não encontrada');
+    const match = row.source === 'PNCP' && row.sourceRef ? CONTROL_NUMBER.exec(row.sourceRef) : null;
+    if (!match) throw new BadRequestException('Só dá para ler o edital de licitações que vieram do PNCP.');
+
+    let docs: PncpDocument[];
+    try {
+      docs = await this.pncp.listDocuments(match[1]!, Number(match[3]), Number(match[2]));
+    } catch {
+      throw new ServiceUnavailableException('O PNCP não respondeu agora. Tente de novo em instantes.');
+    }
+
+    const collected = await this.collectText(pickDocuments(docs));
+    if (collected.text.trim().length < 200) {
+      throw new UnprocessableEntityException('Não consegui extrair texto dos anexos (podem ser imagens escaneadas). Leia o edital pelo link do PNCP.');
+    }
+
+    return collected;
   }
 
   private async runAi(input: Parameters<AiOneShotRunner['run']>[0]) {

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { DELIVERY_MODE_LABELS, DELIVERY_MODES, parseReaisToCents } from '@opsmind/shared-types';
-import { usePncpDocuments, useReadEdital, useUpdateDeliveryPlan } from '@/lib/opsgov/use-dispensa-plan';
+import { usePncpDocuments, useReadEdital, useTriageEdital, useUpdateDeliveryPlan } from '@/lib/opsgov/use-dispensa-plan';
 import { useAddRequirement } from '@/lib/opsgov/use-procurement';
 import type { DeliveryMode, EditalReading, OpportunityDetail } from '@/lib/opsgov/types';
 import { brl, centsToReaisInput, fmtDate } from '@/lib/finance/format';
@@ -73,6 +73,59 @@ function DeliveryForm({ organizationId, o }: { organizationId: string; o: Opport
         {saved && <span className="text-xs text-positive-500">Salvo.</span>}
       </div>
     </form>
+  );
+}
+
+const VERDICT_STYLE = {
+  DA_PARA: { label: 'Dá para aplicar', tone: 'text-positive-500' },
+  COM_RESSALVAS: { label: 'Dá, mas com ressalvas', tone: 'text-accent-500' },
+  DIFICIL: { label: 'Difícil para um MEI revendedor', tone: 'text-negative-500' },
+} as const;
+
+/** Triagem por regras (sem IA): lê os PDFs do PNCP e diz se vale abrir o edital inteiro. */
+function EditalTriagePanel({ organizationId, o }: { organizationId: string; o: OpportunityDetail }) {
+  const triage = useTriageEdital(organizationId, o.id);
+  const t = triage.data;
+  return (
+    <div className="flex flex-col gap-3 rounded-md bg-ink-900/40 p-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button size="sm" variant="secondary" isLoading={triage.isPending} onClick={() => triage.mutate()}>
+          Triagem do edital (grátis)
+        </Button>
+        <span className="text-xs text-muted-foreground">Lê os PDFs do PNCP e aponta exclusividade, habilitação, prazos, amostra e multa. Sem IA, sem custo.</span>
+      </div>
+      <FormError message={triage.error ? (triage.error instanceof ApiError || triage.error instanceof Error ? triage.error.message : 'A triagem falhou.') : null} />
+      {t && (
+        <div className="flex flex-col gap-2 text-sm">
+          <p className={`font-medium ${VERDICT_STYLE[t.verdict].tone}`}>{VERDICT_STYLE[t.verdict].label}</p>
+          {t.positives.map((p) => (
+            <p key={p} className="text-xs">
+              <span className="text-positive-500">＋ </span>
+              {p}
+            </p>
+          ))}
+          {t.concerns.map((c) => (
+            <p key={c} className="text-xs">
+              <span className="text-negative-500">！ </span>
+              {c}
+            </p>
+          ))}
+          <ul className="flex flex-col gap-1">
+            {t.findings.map((f) => (
+              <li key={`${f.label}:${f.value}`} className="text-xs">
+                <span className="text-muted-foreground">{f.label}: </span>
+                {f.value}
+                {f.evidence && <span className="block text-muted-foreground [overflow-wrap:anywhere]">“{f.evidence}”</span>}
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-muted-foreground">
+            Li: {t.documentsRead.join(' · ')}
+            {t.truncated && ' (documento longo: li só o começo)'}. É uma triagem por palavras do texto, não um parecer: confirme no edital antes de ofertar.
+          </p>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -204,6 +257,7 @@ export function DeliveryPlanCard({ organizationId, o, canWrite }: { organization
           {docs.data && docs.data.length === 0 && <p className="text-sm text-muted-foreground">Nenhum anexo publicado.</p>}
         </div>
       )}
+      {canWrite && o.source === 'PNCP' && <EditalTriagePanel organizationId={organizationId} o={o} />}
       {canWrite && o.source === 'PNCP' && <EditalReadingPanel organizationId={organizationId} o={o} />}
       {canWrite ? (
         <DeliveryForm key={JSON.stringify(o.delivery)} organizationId={organizationId} o={o} />
