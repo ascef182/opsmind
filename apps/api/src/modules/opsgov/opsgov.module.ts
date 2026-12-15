@@ -12,6 +12,7 @@ import { ComplianceService } from './compliance.service';
 import { DispensaRadarController } from './dispensa-radar.controller';
 import { DispensaRadarService } from './dispensa-radar.service';
 import { PNCP_GATEWAY, PncpGatewayService } from '@opsmind/integrations';
+import { SupplierInquiriesService } from './supplier-inquiries.service';
 import { DispensaPlanController } from './dispensa-plan.controller';
 import { DispensaPlanService } from './dispensa-plan.service';
 import { FulfillmentController } from './fulfillment.controller';
@@ -43,6 +44,7 @@ import { TechnicalCertificatesService } from './technical-certificates.service';
     SicafService,
     SuppliersService,
     FulfillmentService,
+    SupplierInquiriesService,
     DispensaPlanService,
     { provide: PNCP_GATEWAY, useFactory: () => new PncpGatewayService() },
     TenantGuard,

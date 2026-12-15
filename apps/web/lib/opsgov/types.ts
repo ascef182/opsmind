@@ -709,3 +709,25 @@ export interface PncpDocument {
   url: string;
   publishedAt: string | null;
 }
+
+export type SupplierInquiryStatus = 'A_CONTATAR' | 'CONTATADO' | 'CONFIRMOU' | 'RECUSOU' | 'SEM_RESPOSTA';
+
+export interface SupplierInquiry {
+  id: string;
+  supplier: { id: string; name: string; phone: string | null; email: string | null };
+  status: SupplierInquiryStatus;
+  hasProduct: boolean | null;
+  canDeliver: boolean | null;
+  paymentTermDays: number | null;
+  contactedAt: string | null;
+  repliedAt: string | null;
+  notes: string | null;
+}
+
+export interface SupplierInquiryInput {
+  status: SupplierInquiryStatus;
+  hasProduct?: boolean | null;
+  canDeliver?: boolean | null;
+  paymentTermDays?: number | null;
+  notes?: string | null;
+}
