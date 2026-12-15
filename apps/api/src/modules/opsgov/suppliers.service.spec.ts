@@ -7,7 +7,7 @@ import { SuppliersService } from './suppliers.service';
 
 const actor = { type: 'USER' as const, id: 'u-1' };
 
-function setup(item: unknown = { quantity: new Prisma.Decimal(2), estimatedUnitCents: 100000 }) {
+function setup(item: unknown = { quantity: new Prisma.Decimal(2), estimatedUnitCents: 100000, opportunity: { deliveryCostCents: null } }) {
   const prisma = {
     supplier: {
       findMany: jest.fn().mockResolvedValue([]),
@@ -71,5 +71,11 @@ describe('SuppliersService', () => {
   it('apagar cotação inexistente dá 404', async () => {
     const { service } = setup();
     await expect(service.removeQuote('org-1', 'opp-1', 'item-1', 'q-x', actor)).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('custo de entrega do plano soma ao frete na conta de margem', async () => {
+    const { service, radar } = setup({ quantity: new Prisma.Decimal(2), estimatedUnitCents: 100000, opportunity: { deliveryCostCents: 3000 } });
+    await service.createQuote('org-1', 'opp-1', 'item-1', { supplierId: 'sup-1', unitCostCents: 80000, freightCents: 2000, paymentTermDays: 28 }, actor);
+    expect(radar.evaluate.mock.calls[0][1].freightCents).toBe(5000);
   });
 });
