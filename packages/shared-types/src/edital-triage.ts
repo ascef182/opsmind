@@ -31,12 +31,17 @@ function snippet(original: string, index: number, length: number): string {
 }
 
 function find(text: string, folded: string, re: RegExp, skip?: RegExp): { match: RegExpExecArray; evidence: string } | null {
+  return findAll(text, folded, re, skip)[0] ?? null;
+}
+
+function findAll(text: string, folded: string, re: RegExp, skip?: RegExp): Array<{ match: RegExpExecArray; evidence: string }> {
   const global = new RegExp(re.source, 'g');
+  const out: Array<{ match: RegExpExecArray; evidence: string }> = [];
   for (let m = global.exec(folded); m; m = global.exec(folded)) {
     if (skip && skip.test(m[0])) continue;
-    return { match: m, evidence: snippet(text, m.index, m[0].length) };
+    out.push({ match: m, evidence: snippet(text, m.index, m[0].length) });
   }
-  return null;
+  return out;
 }
 
 const WORD_NUMBERS: Record<string, number> = { um: 1, dois: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, quinze: 15, vinte: 20, trinta: 30, sessenta: 60 };
@@ -96,8 +101,12 @@ export function triageEdital(text: string): EditalTriage {
     hardStop = true;
   }
 
-  const delivery = find(text, f, /(entreg\w+|fornecimento)[^.]{0,140}?(\d{1,3}|\b(?:um|dois|tres|quatro|cinco|seis|sete|oito|nove|dez|quinze|vinte|trinta|sessenta)\b)\s*(?:\([^)]*\))?\s*dias\s*(uteis|corridos)?/, /amostra/);
-  const deliveryDays = delivery ? days(delivery.match[0]) : null;
+  // O edital cita vários prazos perto de "entrega" (emissão da AF, amostra, produto): vale o maior, que é o do produto.
+  const delivery = findAll(text, f, /(entreg\w+|fornecimento)[^.]{0,140}?(\d{1,3}|\b(?:um|dois|tres|quatro|cinco|seis|sete|oito|nove|dez|quinze|vinte|trinta|sessenta)\b)\s*(?:\([^)]*\))?\s*dias\s*(uteis|corridos)?/, /amostra/)
+    .map((c) => ({ ...c, n: days(c.match[0]) }))
+    .filter((c): c is typeof c & { n: number } => c.n !== null)
+    .sort((a, b) => b.n - a.n)[0];
+  const deliveryDays = delivery ? delivery.n : null;
   if (deliveryDays !== null && delivery) {
     findings.push({ label: 'Prazo de entrega', value: `${deliveryDays} dias${delivery.match[3] ? ` ${delivery.match[3] === 'uteis' ? 'úteis' : 'corridos'}` : ''}`, evidence: delivery.evidence });
     if (deliveryDays <= 3) {
