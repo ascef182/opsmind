@@ -31,6 +31,13 @@ describe('parseReading', () => {
     expect(r.requiredDocuments).toEqual(['ok']);
   });
 
+  it('lê o parecer e limita a lista de impedimentos', () => {
+    const r = parseReading('{"canApply":"talvez","blockers":["amostra","atestado","a","b","c","d"]}');
+    expect(r.canApply).toBe('talvez');
+    expect(r.blockers).toHaveLength(5);
+    expect(parseReading('{"canApply":"claro"}').canApply).toBeNull();
+  });
+
   it('resposta que não é JSON vira 422', () => {
     expect(() => parseReading('não sei')).toThrow(UnprocessableEntityException);
   });
