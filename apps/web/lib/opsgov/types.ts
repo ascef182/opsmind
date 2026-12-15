@@ -593,3 +593,43 @@ export interface ProcurementOverview {
   technicalCertificatesByGroup: Array<{ revenueGroup: RevenueGroup | null; count: number; totalValueCents: number }>;
   openOpportunities: OpportunitySummary[];
 }
+
+export type SicafLevelStatus = 'NAO_INICIADO' | 'EM_ANDAMENTO' | 'VALIDADO';
+
+export const SICAF_STATUS_LABELS: Record<SicafLevelStatus, string> = {
+  NAO_INICIADO: 'Não iniciado',
+  EM_ANDAMENTO: 'Em andamento',
+  VALIDADO: 'Validado',
+};
+
+export interface SicafLevelView {
+  level: number;
+  title: string;
+  summary: string;
+  documents: string[];
+  certificateTypes: CertificateType[];
+  meiNotes: string | null;
+  status: SicafLevelStatus;
+  validUntil: string | null;
+  notes: string | null;
+}
+
+export interface SicafProfile {
+  supplyKind: 'MATERIAL' | 'SERVICO' | 'AMBOS';
+  supplyLines: string[];
+  cep: string | null;
+  contactName: string | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  legalRepName: string | null;
+  legalRepCpf: string | null;
+  registrantName: string | null;
+  registrantCpf: string | null;
+  registrantEmail: string | null;
+  bankName: string | null;
+  bankAgency: string | null;
+  bankAccount: string | null;
+  updatedAt: string | null;
+}
+
+export type SicafProfileInput = Partial<Omit<SicafProfile, 'updatedAt'>>;

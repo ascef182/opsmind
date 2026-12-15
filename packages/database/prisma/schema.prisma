@@ -275,6 +275,8 @@ model Organization {
   procurementRequirements  ProcurementRequirement[]
   procurementItems         ProcurementItem[]
   suppliers                Supplier[]
+  sicafProfile             SicafProfile?
+  sicafLevels              SicafLevel[]
   supplierQuotes           SupplierQuote[]
   dispensaRadarSettings    DispensaRadarSettings?
 
@@ -2446,6 +2448,51 @@ model ProcurementItem {
   @@unique([opportunityId, number])
   @@index([organizationId])
   @@map("procurement_items")
+}
+
+enum SicafLevelStatus {
+  NAO_INICIADO
+  EM_ANDAMENTO
+  VALIDADO
+}
+
+// Ficha do credenciamento (nível 1) do SICAF. Tem dado pessoal (CPF): fica só no banco.
+model SicafProfile {
+  organizationId  String   @id @map("organization_id")
+  supplyKind      String   @default("MATERIAL") @map("supply_kind")
+  supplyLines     String[] @default([]) @map("supply_lines")
+  cep             String?
+  contactName     String?  @map("contact_name")
+  contactEmail    String?  @map("contact_email")
+  contactPhone    String?  @map("contact_phone")
+  legalRepName    String?  @map("legal_rep_name")
+  legalRepCpf     String?  @map("legal_rep_cpf")
+  registrantName  String?  @map("registrant_name")
+  registrantCpf   String?  @map("registrant_cpf")
+  registrantEmail String?  @map("registrant_email")
+  bankName        String?  @map("bank_name")
+  bankAgency      String?  @map("bank_agency")
+  bankAccount     String?  @map("bank_account")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("sicaf_profiles")
+}
+
+// Situação de cada nível do SICAF, com a validade que o próprio SICAF mostra.
+model SicafLevel {
+  organizationId String           @map("organization_id")
+  level          Int
+  status         SicafLevelStatus @default(NAO_INICIADO)
+  validUntil     DateTime?        @map("valid_until") @db.Date
+  notes          String?          @db.Text
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, level])
+  @@map("sicaf_levels")
 }
 
 // Fornecedor de mercadoria para revenda (não é Customer nem Lead).
