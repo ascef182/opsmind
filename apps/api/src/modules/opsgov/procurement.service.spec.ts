@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import type { SicafService } from './sicaf.service';
 import { ProcurementService } from './procurement.service';
 import type { PrismaService } from '../../infrastructure/database/prisma.service';
 import type { AuditService } from '../audit/audit.service';
@@ -72,6 +73,7 @@ function setup(current: Record<string, unknown> | null = opportunity()) {
     {} as ComplianceService,
     customers as unknown as CustomersService,
     contracts as unknown as FinanceContractsService,
+    { validatedLevels: jest.fn().mockResolvedValue([]) } as unknown as SicafService,
   );
   jest.spyOn(service, 'getOpportunity').mockResolvedValue({ requirements: [{ id: 'req-1' }] } as never);
   return { service, prisma, tx, audit, customers, contracts };

@@ -133,6 +133,8 @@ export type {
   DispensaRadarSettings,
   Supplier,
   SupplierQuote,
+  SicafProfile,
+  SicafLevel,
   ProcurementRequirement,
   ProcurementStatus,
   ProcurementModality,

@@ -1,3 +1,4 @@
+import { sicafCoverage, type SicafValidatedLevel } from './sicaf';
 import { CERTIFICATE_TYPES, certificateStatus, daysBetween, type CertificateType } from './compliance-calendar';
 import { activeAt, isActiveAt, type ValidityPeriod } from './opsgov-validity';
 
@@ -73,6 +74,8 @@ export interface ProcurementReadinessInput {
   regimePeriods: readonly ValidityPeriod[];
   /** Ids dos atestados que existem na organização (vínculo apagado não conta). */
   technicalCertificateIds: ReadonlySet<string>;
+  /** Níveis validados no SICAF: cobrem a certidão quando a empresa não registrou a própria. */
+  sicafLevels?: readonly SicafValidatedLevel[];
   sessionDate: string | null;
   today: string;
 }
@@ -120,6 +123,10 @@ function checkRequirement(req: ReadinessRequirement, input: ProcurementReadiness
     case 'CERTIDAO': {
       if (!req.certificateType) return result(false, 'Tipo de certidão não informado');
       const cert = certificateForDate(input.certificates, req.certificateType, date);
+      const sicaf = sicafCoverage(input.sicafLevels ?? [], req.certificateType, date);
+      if (sicaf && (!cert || cert.validUntil < date)) {
+        return result(true, `Coberta pelo SICAF nível ${sicaf.level} (válido até ${br(sicaf.validUntil)})`);
+      }
       if (!cert) return result(false, 'Nenhuma certidão registrada');
       if (cert.validUntil < date) {
         return cert.validUntil >= input.today

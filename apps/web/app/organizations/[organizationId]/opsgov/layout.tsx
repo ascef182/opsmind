@@ -12,6 +12,7 @@ const TABS = [
   { segment: 'radar', label: 'Radar de dispensas', finance: false },
   { segment: 'licitacoes', label: 'Licitações', finance: false },
   { segment: 'empresa', label: 'Empresa', finance: false },
+  { segment: 'sicaf', label: 'SICAF', finance: false },
   { segment: 'receita', label: 'Receita', finance: true },
   { segment: 'simulador', label: 'Simulador do Simples', finance: false },
   { segment: 'obrigacoes', label: 'Obrigações e certidões', finance: false },

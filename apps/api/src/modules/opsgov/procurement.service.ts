@@ -20,6 +20,7 @@ import {
   type ProcurementStatus,
   type RevenueGroup,
 } from '@opsmind/shared-types';
+import { SicafService } from './sicaf.service';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { CustomersService } from '../customers/customers.service';
@@ -141,6 +142,7 @@ export class ProcurementService {
     private readonly compliance: ComplianceService,
     private readonly customers: CustomersService,
     private readonly contracts: FinanceContractsService,
+    private readonly sicaf: SicafService,
   ) {}
 
   async listOpportunities(organizationId: string, today = todayInSaoPaulo()): Promise<OpportunitySummary[]> {
@@ -496,6 +498,7 @@ export class ProcurementService {
       regimePeriods: company.taxRegimePeriods,
       certificates: certificates.map((c) => ({ type: c.type, issuedOn: toDateKey(c.issuedOn), validUntil: toDateKey(c.validUntil) })),
       technicalCertificateIds: new Set(technical.map((t) => t.id)),
+      sicafLevels: await this.sicaf.validatedLevels(organizationId),
     };
   }
 
