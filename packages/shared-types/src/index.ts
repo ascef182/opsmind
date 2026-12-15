@@ -31,3 +31,4 @@ export * from './simples-nacional';
 export * from './compliance-calendar';
 export * from './accounting';
 export * from './procurement';
+export * from './dispensa-margin';
