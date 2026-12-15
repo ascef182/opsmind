@@ -6,13 +6,18 @@ import { Roles } from '../../shared/decorators/roles.decorator';
 import { RolesGuard } from '../../shared/guards/roles.guard';
 import { TenantGuard } from '../../shared/guards/tenant.guard';
 import { UpdateDeliveryPlanDto } from './dto/delivery-plan.dto';
+import { TransactionTimeout } from '../../shared/decorators/transaction-timeout.decorator';
+import { EditalReaderService, type EditalReading } from './edital-reader.service';
 import { DispensaPlanService } from './dispensa-plan.service';
 import type { OpportunityDetail } from './procurement.service';
 
 @UseGuards(TenantGuard, RolesGuard)
 @Controller('organizations/:organizationId/opsgov/procurement/:opportunityId')
 export class DispensaPlanController {
-  constructor(private readonly plan: DispensaPlanService) {}
+  constructor(
+    private readonly plan: DispensaPlanService,
+    private readonly edital: EditalReaderService,
+  ) {}
 
   @Get('documents')
   documents(
@@ -41,5 +46,17 @@ export class DispensaPlanController {
     @CurrentUser() user: { id: string },
   ): Promise<OpportunityDetail> {
     return this.plan.applyStandardChecklist(organizationId, opportunityId, { type: 'USER', id: user.id });
+  }
+
+  // Baixa os PDFs do PNCP e chama a IA: passa de 10s. Só sugere; quem aplica é uma pessoa.
+  @Roles(...WRITE_ROLES)
+  @TransactionTimeout(120_000)
+  @Post('read-edital')
+  readEdital(
+    @Param('organizationId') organizationId: string,
+    @Param('opportunityId', ParseUUIDPipe) opportunityId: string,
+    @CurrentUser() user: { id: string },
+  ): Promise<EditalReading> {
+    return this.edital.read(organizationId, opportunityId, user.id);
   }
 }

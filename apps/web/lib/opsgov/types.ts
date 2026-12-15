@@ -731,3 +731,15 @@ export interface SupplierInquiryInput {
   paymentTermDays?: number | null;
   notes?: string | null;
 }
+
+export interface EditalReading {
+  documentsRead: string[];
+  deliveryAddress: string | null;
+  deliveryDeadlineDays: number | null;
+  paymentDeadlineDays: number | null;
+  requiredDocuments: string[];
+  notes: string | null;
+  evidence: { deliveryAddress: string | null; deliveryDeadlineDays: string | null; paymentDeadlineDays: string | null };
+  truncated: boolean;
+  costUsd: number;
+}
