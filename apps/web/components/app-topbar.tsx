@@ -63,6 +63,10 @@ function describeNotification(notification: Notification): string {
     }
     case 'opsgov.certificate_expiring':
       return payload.offsetDays === 0 ? 'Certidão vence hoje — renove antes de licitar' : 'Certidão vencendo em até 15 dias';
+    case 'opsgov.proposal_closing': {
+      const agency = typeof payload.agency === 'string' ? payload.agency : 'dispensa';
+      return payload.offsetDays === 0 ? `Proposta fecha em poucas horas: ${agency}` : `Proposta fecha em menos de 24h: ${agency}`;
+    }
     default:
       return notification.type;
   }

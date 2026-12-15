@@ -23,6 +23,8 @@ export interface SupplierQuoteView {
   supplier: { id: string; name: string };
   unitCostCents: number;
   freightCents: number;
+  // Entrega ao órgão (plano de entrega da licitação), já somada ao frete na conta de margem.
+  deliveryCostCents: number | null;
   paymentTermDays: number;
   validUntil: string | null;
   url: string | null;
@@ -117,7 +119,7 @@ export class SuppliersService {
 
   private async toQuoteView(
     organizationId: string,
-    item: { quantity: Prisma.Decimal; estimatedUnitCents: number | null },
+    item: { quantity: Prisma.Decimal; estimatedUnitCents: number | null; opportunity: { deliveryCostCents: number | null } },
     q: SupplierQuote & { supplier: { id: string; name: string } },
   ): Promise<SupplierQuoteView> {
     const evaluation =
@@ -128,7 +130,8 @@ export class SuppliersService {
               quantity: Math.max(1, Math.round(item.quantity.toNumber())),
               bidUnitPriceCents: item.estimatedUnitCents,
               supplierUnitCostCents: q.unitCostCents,
-              freightCents: q.freightCents,
+              // Frete do fornecedor + o custo de levar ao órgão, preenchido no plano de entrega.
+              freightCents: q.freightCents + (item.opportunity.deliveryCostCents ?? 0),
               supplierPaymentTermDays: q.paymentTermDays,
             })
             .catch(() => null);
@@ -137,6 +140,7 @@ export class SuppliersService {
       supplier: q.supplier,
       unitCostCents: q.unitCostCents,
       freightCents: q.freightCents,
+      deliveryCostCents: item.opportunity.deliveryCostCents,
       paymentTermDays: q.paymentTermDays,
       validUntil: q.validUntil ? toDateKey(q.validUntil) : null,
       url: q.url,
@@ -155,7 +159,7 @@ export class SuppliersService {
   private async findItem(organizationId: string, opportunityId: string, itemId: string) {
     const item = await this.prisma.procurementItem.findFirst({
       where: { id: itemId, opportunityId, organizationId },
-      select: { quantity: true, estimatedUnitCents: true },
+      select: { quantity: true, estimatedUnitCents: true, opportunity: { select: { deliveryCostCents: true } } },
     });
     if (!item) throw new NotFoundException('Item não encontrado');
     return item;

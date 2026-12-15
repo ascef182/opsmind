@@ -84,7 +84,7 @@ export function ItemQuotes({ organizationId, opportunityId, item }: { organizati
                   )}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {brl(q.unitCostCents)}/un. · frete {brl(q.freightCents)} · {q.paymentTermDays === 0 ? 'à vista' : `${q.paymentTermDays} dias`}
+                  {brl(q.unitCostCents)}/un. · frete {brl(q.freightCents)}{q.deliveryCostCents ? ` + entrega ${brl(q.deliveryCostCents)}` : ''} · {q.paymentTermDays === 0 ? 'à vista' : `${q.paymentTermDays} dias`}
                   {q.validUntil && ` · vale até ${fmtDate(q.validUntil)}`}
                 </span>
               </span>

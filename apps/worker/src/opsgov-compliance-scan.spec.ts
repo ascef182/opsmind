@@ -17,8 +17,9 @@ function buildTx(claimedCount = 1) {
   };
 }
 
-function buildPrisma(over: { obligations?: unknown[]; certificates?: unknown[]; superseded?: number } = {}) {
+function buildPrisma(over: { obligations?: unknown[]; certificates?: unknown[]; superseded?: number; opportunities?: unknown[] } = {}) {
   return {
+    procurementOpportunity: { findMany: jest.fn().mockResolvedValue(over.opportunities ?? []) },
     complianceObligation: { findMany: jest.fn().mockResolvedValue(over.obligations ?? []) },
     certificate: {
       findMany: jest.fn().mockResolvedValue(over.certificates ?? []),
@@ -98,5 +99,21 @@ describe('scanComplianceReminders', () => {
     const prisma = buildPrisma({ obligations: [das, { ...das, id: 'ob-2', organizationId: 'org-2' }] });
     expect(await scanComplianceReminders(prisma as never, '2026-12-19')).toBe(2);
     expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+  });
+
+  it('proposta que fecha em até 3h: avisa na janela urgente, uma vez', async () => {
+    const closesAt = new Date('2026-12-16T14:00:00Z');
+    const prisma = buildPrisma({ opportunities: [{ id: 'opp-1', organizationId: 'org-1', agency: 'Prefeitura X', object: 'Geladeira', proposalClosesAt: closesAt }] });
+    const notified = await scanComplianceReminders(prisma as never, '2026-12-16', new Date('2026-12-16T12:00:00Z'));
+    expect(notified).toBe(2);
+    const claimed = currentTx.complianceReminder.createMany.mock.calls[0][0].data[0];
+    expect(claimed).toMatchObject({ subjectType: 'PROCUREMENT', subjectId: 'opp-1', offsetDays: 0 });
+    expect(currentTx.notification.createMany.mock.calls[0][0].data[0].type).toBe('opsgov.proposal_closing');
+  });
+
+  it('só olha licitações já em análise, proposta ou disputa', async () => {
+    const prisma = buildPrisma();
+    await scanComplianceReminders(prisma as never, '2026-12-16', new Date('2026-12-16T12:00:00Z'));
+    expect(prisma.procurementOpportunity.findMany.mock.calls[0][0].where.status).toEqual({ in: ['ANALISE', 'PROPOSTA', 'DISPUTA'] });
   });
 });

@@ -2116,6 +2116,7 @@ enum CertificateType {
 enum ComplianceSubjectType {
   OBLIGATION
   CERTIFICATE
+  PROCUREMENT
 }
 
 model ComplianceObligation {

@@ -6,6 +6,7 @@ import {
   addDays,
   daysBetween,
   fromDateKey,
+  proposalReminderOffset,
   reminderOffsetDue,
   toDateKey,
   todayInSaoPaulo,
@@ -17,7 +18,7 @@ const REMINDER_ROLES = ['OWNER', 'ADMIN'] as const;
 
 interface Reminder {
   organizationId: string;
-  subjectType: 'OBLIGATION' | 'CERTIFICATE';
+  subjectType: 'OBLIGATION' | 'CERTIFICATE' | 'PROCUREMENT';
   subjectId: string;
   dueDate: string;
   offsetDays: number;
@@ -36,11 +37,15 @@ interface Reminder {
  * alcançado é enviado (`reminderOffsetDue`), então um scan atrasado não manda
  * rajada. Certidão substituída por outra mais nova do mesmo tipo não avisa.
  */
-export async function scanComplianceReminders(prisma: PrismaClient, today: string = todayInSaoPaulo()): Promise<number> {
+export async function scanComplianceReminders(
+  prisma: PrismaClient,
+  today: string = todayInSaoPaulo(),
+  now: Date = new Date(),
+): Promise<number> {
   const maxObligationOffset = Math.max(...OBLIGATION_REMINDER_OFFSETS);
   const maxCertificateOffset = Math.max(...CERTIFICATE_REMINDER_OFFSETS);
 
-  const [obligations, certificates] = await Promise.all([
+  const [obligations, certificates, opportunities] = await Promise.all([
     prisma.complianceObligation.findMany({
       where: { status: 'PENDENTE', nextDueDate: { lte: fromDateKey(addDays(today, maxObligationOffset)) } },
       select: { id: true, organizationId: true, title: true, type: true, nextDueDate: true },
@@ -48,6 +53,14 @@ export async function scanComplianceReminders(prisma: PrismaClient, today: strin
     prisma.certificate.findMany({
       where: { validUntil: { lte: fromDateKey(addDays(today, maxCertificateOffset)) } },
       select: { id: true, organizationId: true, type: true, validUntil: true },
+    }),
+    // Só o que a pessoa já decidiu disputar (análise, proposta, disputa); radar não vira alarme.
+    prisma.procurementOpportunity.findMany({
+      where: {
+        status: { in: ['ANALISE', 'PROPOSTA', 'DISPUTA'] },
+        proposalClosesAt: { gt: now, lte: new Date(now.getTime() + 24 * 3_600_000) },
+      },
+      select: { id: true, organizationId: true, agency: true, object: true, proposalClosesAt: true },
     }),
   ]);
 
@@ -83,6 +96,30 @@ export async function scanComplianceReminders(prisma: PrismaClient, today: strin
       offsetDays,
       notificationType: 'opsgov.certificate_expiring',
       payload: { certificateId: c.id, certificateType: c.type, validUntil, offsetDays, daysLeft: daysBetween(today, validUntil) },
+    });
+  }
+
+  for (const opp of opportunities) {
+    if (!opp.proposalClosesAt) continue;
+    const offsetDays = proposalReminderOffset(opp.proposalClosesAt, now);
+    if (offsetDays === null) continue;
+    // dueDate = dia (São Paulo) em que a proposta fecha; a janela entra como offset.
+    const dueDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(opp.proposalClosesAt);
+    reminders.push({
+      organizationId: opp.organizationId,
+      subjectType: 'PROCUREMENT',
+      subjectId: opp.id,
+      dueDate,
+      offsetDays,
+      notificationType: 'opsgov.proposal_closing',
+      payload: {
+        opportunityId: opp.id,
+        agency: opp.agency,
+        object: opp.object.slice(0, 140),
+        closesAt: opp.proposalClosesAt.toISOString(),
+        offsetDays,
+        hoursLeft: Math.max(1, Math.round((opp.proposalClosesAt.getTime() - now.getTime()) / 3_600_000)),
+      },
     });
   }
 

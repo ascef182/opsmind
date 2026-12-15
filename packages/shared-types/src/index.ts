@@ -36,3 +36,4 @@ export * from './dispensa-radar';
 export * from './sicaf';
 export * from './procurement-fulfillment';
 export * from './supplier-inquiry';
+export * from './proposal-reminder';

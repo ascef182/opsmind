@@ -651,6 +651,7 @@ export interface SupplierQuote {
   supplier: { id: string; name: string };
   unitCostCents: number;
   freightCents: number;
+  deliveryCostCents: number | null;
   paymentTermDays: number;
   validUntil: string | null;
   url: string | null;
