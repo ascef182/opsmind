@@ -1,6 +1,6 @@
-import { BadRequestException, Inject, Injectable, NotFoundException, ServiceUnavailableException, UnprocessableEntityException } from '@nestjs/common';
+import { BadRequestException, Inject, Optional, Injectable, NotFoundException, ServiceUnavailableException, UnprocessableEntityException } from '@nestjs/common';
 import { triageEdital, type EditalTriage } from '@opsmind/shared-types';
-import { PNCP_GATEWAY, type PncpDocument, type PncpGateway } from '@opsmind/integrations';
+import { EDITAL_LLM_GATEWAY, type OpenAiCompatGateway, PNCP_GATEWAY, type PncpDocument, type PncpGateway } from '@opsmind/integrations';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { AiBudgetExceededException, AiOneShotRunner, AiRefusalException } from '../ai/services/ai-one-shot-runner';
@@ -18,6 +18,9 @@ export interface EditalReading {
   paymentDeadlineDays: number | null;
   requiredDocuments: string[];
   notes: string | null;
+  /** Parecer do modelo para um MEI que revende (não fabrica): sim, não ou talvez. */
+  canApply: 'sim' | 'nao' | 'talvez' | null;
+  blockers: string[];
   evidence: { deliveryAddress: string | null; deliveryDeadlineDays: string | null; paymentDeadlineDays: string | null };
   truncated: boolean;
   costUsd: number;
@@ -40,6 +43,8 @@ const SYSTEM_PROMPT = [
   '"paymentDeadlineDays": prazo de pagamento em dias (inteiro) ou null;',
   '"requiredDocuments": lista curta de documentos de habilitação exigidos do fornecedor (strings);',
   '"notes": exigências que mudam o custo ou o risco (garantia, amostra, marca, horário de recebimento, multa), no máximo 3 frases, ou null;',
+  '"canApply": "sim", "nao" ou "talvez": se um microempreendedor individual que REVENDE produto de terceiros (não fabrica, não presta serviço) consegue participar e cumprir, pelo que o documento exige; use "talvez" se faltar informação;',
+  '"blockers": lista curta (máx. 5) do que impede ou deixa em dúvida (exige fabricação, serviço, atestado técnico, amostra, visita, prazo inviável, exclusividade de outro porte);',
   '"evidence": objeto com "deliveryAddress", "deliveryDeadlineDays" e "paymentDeadlineDays", cada um com a frase curta (até 200 caracteres) do documento que sustenta o valor, ou null.',
   'Se o documento não disser, use null. Nunca invente nem deduza.',
 ].join('\n');
@@ -51,23 +56,15 @@ export class EditalReaderService {
     private readonly auditService: AuditService,
     private readonly aiRunner: AiOneShotRunner,
     @Inject(PNCP_GATEWAY) private readonly pncp: PncpGateway,
+    @Optional() @Inject(EDITAL_LLM_GATEWAY) private readonly llm?: OpenAiCompatGateway | null,
   ) {}
 
   async read(organizationId: string, opportunityId: string, userId: string): Promise<EditalReading> {
     const { text, names, truncated } = await this.loadText(organizationId, opportunityId);
 
-    const org = await this.prisma.organization.findUnique({ where: { id: organizationId }, select: { aiMonthlyBudget: true } });
-    const { text: answer, costUsd } = await this.runAi({
-      organizationId,
-      monthlyBudget: org?.aiMonthlyBudget ? Number(org.aiMonthlyBudget) : null,
-      operation: 'opsgov.edital_read',
-      agent: 'procurement',
-      tier: 'standard',
-      actor: { type: 'USER', userId },
-      system: SYSTEM_PROMPT,
-      prompt: `<documento>\n${text}\n</documento>`,
-      maxTokens: 1500,
-    });
+    const { text: answer, costUsd } = this.llm
+      ? await this.runExternalLlm(text)
+      : await this.runAnthropic(organizationId, userId, text);
 
     const reading = { ...parseReading(answer), documentsRead: names, truncated, costUsd };
     await this.auditService.log({
@@ -109,6 +106,30 @@ export class EditalReaderService {
     }
 
     return collected;
+  }
+
+  private async runExternalLlm(text: string): Promise<{ text: string; costUsd: number }> {
+    try {
+      const r = await this.llm!.complete({ system: SYSTEM_PROMPT, prompt: `<documento>\n${text}\n</documento>`, maxTokens: 1500 });
+      return { text: r.text, costUsd: 0 };
+    } catch {
+      throw new ServiceUnavailableException('O provedor de IA do leitor de edital não respondeu. Confira EDITAL_LLM_BASE_URL, EDITAL_LLM_API_KEY e EDITAL_LLM_MODEL.');
+    }
+  }
+
+  private async runAnthropic(organizationId: string, userId: string, text: string): Promise<{ text: string; costUsd: number }> {
+    const org = await this.prisma.organization.findUnique({ where: { id: organizationId }, select: { aiMonthlyBudget: true } });
+    return this.runAi({
+      organizationId,
+      monthlyBudget: org?.aiMonthlyBudget ? Number(org.aiMonthlyBudget) : null,
+      operation: 'opsgov.edital_read',
+      agent: 'procurement',
+      tier: 'standard',
+      actor: { type: 'USER', userId },
+      system: SYSTEM_PROMPT,
+      prompt: `<documento>\n${text}\n</documento>`,
+      maxTokens: 1500,
+    });
   }
 
   private async runAi(input: Parameters<AiOneShotRunner['run']>[0]) {
@@ -195,6 +216,11 @@ export function parseReading(answer: string): Omit<EditalReading, 'documentsRead
       .filter((d): d is string => d !== null)
       .slice(0, 20),
     notes: str(raw.notes, 1000),
+    canApply: raw.canApply === 'sim' || raw.canApply === 'nao' || raw.canApply === 'talvez' ? raw.canApply : null,
+    blockers: (Array.isArray(raw.blockers) ? raw.blockers : [])
+      .map((d) => str(d, 300))
+      .filter((d): d is string => d !== null)
+      .slice(0, 5),
     evidence: {
       deliveryAddress: str(evidence.deliveryAddress, 200),
       deliveryDeadlineDays: str(evidence.deliveryDeadlineDays, 200),

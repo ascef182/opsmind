@@ -757,6 +757,8 @@ export interface EditalTriage {
 }
 
 export interface EditalReading {
+  canApply: 'sim' | 'nao' | 'talvez' | null;
+  blockers: string[];
   documentsRead: string[];
   deliveryAddress: string | null;
   deliveryDeadlineDays: number | null;

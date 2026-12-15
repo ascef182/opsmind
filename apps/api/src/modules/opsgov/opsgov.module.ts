@@ -11,7 +11,9 @@ import { ComplianceController } from './compliance.controller';
 import { ComplianceService } from './compliance.service';
 import { DispensaRadarController } from './dispensa-radar.controller';
 import { DispensaRadarService } from './dispensa-radar.service';
-import { PNCP_GATEWAY, PncpGatewayService } from '@opsmind/integrations';
+import { ConfigService } from '@nestjs/config';
+import { EDITAL_LLM_GATEWAY, OpenAiCompatGatewayService, PNCP_GATEWAY, PncpGatewayService } from '@opsmind/integrations';
+import type { Env } from '@opsmind/config/env/schema';
 import { BudgetService } from '../ai/services/budget.service';
 import { AiOneShotRunner } from '../ai/services/ai-one-shot-runner';
 import { AI_GATEWAY } from '../ai/gateway/ai-gateway.interface';
@@ -59,6 +61,16 @@ import { TechnicalCertificatesService } from './technical-certificates.service';
     BudgetService,
     AiOneShotRunner,
     { provide: AI_GATEWAY, useClass: ClaudeGatewayService },
+    {
+      provide: EDITAL_LLM_GATEWAY,
+      useFactory: (config: ConfigService<Env, true>) => {
+        const baseUrl = config.get('EDITAL_LLM_BASE_URL', { infer: true });
+        const apiKey = config.get('EDITAL_LLM_API_KEY', { infer: true });
+        const model = config.get('EDITAL_LLM_MODEL', { infer: true });
+        return baseUrl && apiKey && model ? new OpenAiCompatGatewayService(baseUrl, apiKey, model) : null;
+      },
+      inject: [ConfigService],
+    },
     { provide: PNCP_GATEWAY, useFactory: () => new PncpGatewayService() },
     TenantGuard,
     RolesGuard,

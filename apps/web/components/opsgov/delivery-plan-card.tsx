@@ -177,7 +177,7 @@ function EditalReadingPanel({ organizationId, o }: { organizationId: string; o: 
         <Button size="sm" variant="secondary" isLoading={read.isPending} onClick={run}>
           Ler edital com IA
         </Button>
-        <span className="text-xs text-muted-foreground">Lê os PDFs do PNCP e sugere entrega e documentos. Gasta alguns centavos de IA por leitura.</span>
+        <span className="text-xs text-muted-foreground">Lê os PDFs do PNCP, dá um parecer e sugere entrega e documentos. Gasta centavos de IA por leitura (ou nada, em provedor gratuito).</span>
       </div>
       <FormError message={error} />
       {result && (
@@ -186,6 +186,12 @@ function EditalReadingPanel({ organizationId, o }: { organizationId: string; o: 
             Li: {result.documentsRead.join(' · ')}
             {result.truncated && ' (documento longo: li só o começo)'} · custo US$ {result.costUsd.toFixed(3)}. Confira antes de aplicar: a IA pode errar.
           </p>
+          {result.canApply && (
+            <p className={`font-medium ${result.canApply === 'sim' ? 'text-positive-500' : result.canApply === 'nao' ? 'text-negative-500' : 'text-accent-500'}`}>
+              {result.canApply === 'sim' ? 'Parece viável para um MEI revendedor' : result.canApply === 'nao' ? 'Parece inviável para um MEI revendedor' : 'Depende: confira os pontos abaixo'}
+              {result.blockers.length > 0 && <span className="block text-xs font-normal text-foreground">{result.blockers.join(' · ')}</span>}
+            </p>
+          )}
           {[
             ['Endereço de entrega', result.deliveryAddress, result.evidence.deliveryAddress],
             ['Prazo de entrega', result.deliveryDeadlineDays === null ? null : `${result.deliveryDeadlineDays} dias`, result.evidence.deliveryDeadlineDays],

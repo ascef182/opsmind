@@ -181,6 +181,11 @@ export const envSchema = z.object({
   // schema não expressa "obrigatório junto" facilmente — o gateway
   // (packages/integrations) que checa a combinação no primeiro uso real.
   CAMOFOX_ACCESS_KEY: z.string().optional(),
+  // Leitor de edital em qualquer provedor no formato OpenAI (DeepSeek, NVIDIA, Gemini, OpenRouter...).
+  // Quando os três estão preenchidos, "Ler edital com IA" usa este provedor no lugar da Anthropic.
+  EDITAL_LLM_BASE_URL: z.string().url().optional(),
+  EDITAL_LLM_API_KEY: z.string().optional(),
+  EDITAL_LLM_MODEL: z.string().optional(),
   // Descoberta de contato/redes (Task 9) — dois Actors da Apify (caminho
   // primário; ver `ContactEnrichmentGateway`, packages/integrations), com
   // fallback pro Camoufox já configurado acima quando indisponível/sem
