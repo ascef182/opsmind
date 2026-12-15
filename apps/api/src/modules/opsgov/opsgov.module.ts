@@ -51,6 +51,7 @@ import { TechnicalCertificatesService } from './technical-certificates.service';
     AccountingService,
     TechnicalCertificatesService,
     ProcurementService,
+    DispensaRadarService,
   ],
 })
 export class OpsGovModule {}
