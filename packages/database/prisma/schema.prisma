@@ -274,6 +274,8 @@ model Organization {
   procurementStatusChanges ProcurementStatusChange[]
   procurementRequirements  ProcurementRequirement[]
   procurementItems         ProcurementItem[]
+  suppliers                Supplier[]
+  supplierQuotes           SupplierQuote[]
   dispensaRadarSettings    DispensaRadarSettings?
 
   @@map("organizations")
@@ -2439,10 +2441,55 @@ model ProcurementItem {
 
   organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   opportunity  ProcurementOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  quotes       SupplierQuote[]
 
   @@unique([opportunityId, number])
   @@index([organizationId])
   @@map("procurement_items")
+}
+
+// Fornecedor de mercadoria para revenda (não é Customer nem Lead).
+model Supplier {
+  id              String   @id @default(uuid())
+  organizationId  String   @map("organization_id")
+  name            String
+  cnpj            String?
+  email           String?
+  phone           String?
+  website         String?
+  // Prazo de faturamento padrão em dias; 0 = só à vista.
+  paymentTermDays Int      @default(0) @map("payment_term_days")
+  notes           String?  @db.Text
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  quotes       SupplierQuote[]
+
+  @@unique([organizationId, name])
+  @@map("suppliers")
+}
+
+// Cotação de um fornecedor para um item de licitação. A conta de margem é calculada na leitura, nunca gravada.
+model SupplierQuote {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  itemId          String    @map("item_id")
+  supplierId      String    @map("supplier_id")
+  unitCostCents   Int       @map("unit_cost_cents")
+  freightCents    Int       @default(0) @map("freight_cents")
+  paymentTermDays Int       @map("payment_term_days")
+  validUntil      DateTime? @map("valid_until") @db.Date
+  url             String?
+  notes           String?   @db.Text
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  item         ProcurementItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  supplier     Supplier        @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, itemId])
+  @@map("supplier_quotes")
 }
 
 // Política do radar de dispensas da organização (uma por org, desligada por padrão).
