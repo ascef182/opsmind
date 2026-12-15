@@ -34,3 +34,4 @@ export * from './procurement';
 export * from './dispensa-margin';
 export * from './dispensa-radar';
 export * from './sicaf';
+export * from './procurement-fulfillment';

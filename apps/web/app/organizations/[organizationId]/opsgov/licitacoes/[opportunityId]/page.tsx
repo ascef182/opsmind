@@ -46,6 +46,7 @@ import { Field } from '@/components/finance/finance-ui';
 import { DocumentField, DocumentLink } from '@/components/opsgov/document-field';
 import { DispensaItemCalculator } from '@/components/opsgov/dispensa-calculator';
 import { ItemQuotes } from '@/components/opsgov/item-quotes';
+import { FulfillmentCard } from '@/components/opsgov/fulfillment-card';
 import { ProcurementStatusPill, ReadinessBar, labelOptions } from '@/components/opsgov/procurement-ui';
 import { cn } from '@/lib/utils';
 
@@ -654,6 +655,8 @@ export default function LicitacaoPage() {
               </ul>
             )}
           </Card>
+
+          {o.status === 'GANHA' && <FulfillmentCard organizationId={organizationId} opportunityId={o.id} canWrite={canWrite} />}
 
           {o.status === 'GANHA' &&
             (o.contractId ? (
