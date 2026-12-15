@@ -22,6 +22,16 @@ export const CERTIFICATE_EXPIRING_DAYS = 15;
 export const OBLIGATION_REMINDER_OFFSETS = [7, 1] as const;
 export const CERTIFICATE_REMINDER_OFFSETS = [15, 0] as const;
 
+/**
+ * Validade usual, em dias, para preencher o formulário. Vale sempre a data impressa na certidão;
+ * estadual, municipal e falência variam por emissor e ficam em branco.
+ */
+export const CERTIFICATE_USUAL_VALIDITY_DAYS: Partial<Record<(typeof CERTIFICATE_TYPES)[number], number>> = {
+  CND_FEDERAL: 180,
+  CNDT_TRABALHISTA: 180,
+  FGTS_CRF: 30,
+};
+
 const DAY_MS = 86_400_000;
 
 /** Dias de `from` até `to` (negativo se `to` já passou). */
