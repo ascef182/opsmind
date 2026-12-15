@@ -73,7 +73,8 @@ export async function scanDispensaRadar(
             Sentry.captureException(error, { extra: { controlNumber: dispensa.controlNumber } });
             return [] as PncpItem[];
           });
-          const inRange = radarItemsInRange(items, settings);
+          // Só bens: um MEI de varejo não presta serviço contínuo (telecom, locação, outsourcing).
+          const inRange = radarItemsInRange(items.filter((i) => i.kind !== 'SERVICO'), settings);
           if (inRange.length > 0) candidates.push({ dispensa, items, inRange, keywords: matched });
         }
       }
