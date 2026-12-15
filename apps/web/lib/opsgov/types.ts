@@ -666,3 +666,28 @@ export interface SupplierQuoteInput {
   validUntil?: string | null;
   url?: string | null;
 }
+
+export type FulfillmentStage = 'EMPENHO' | 'PEDIDO_FORNECEDOR' | 'ENTREGA' | 'NOTA_FISCAL' | 'ATESTE' | 'PAGO';
+
+export interface FulfillmentView {
+  events: Array<{
+    id: string;
+    stage: FulfillmentStage;
+    occurredOn: string;
+    dueDate: string | null;
+    documentNumber: string | null;
+    amountCents: number | null;
+    notes: string | null;
+  }>;
+  nextStage: FulfillmentStage | null;
+  alerts: Array<{ severity: 'ATRASADO' | 'ATENCAO'; message: string }>;
+}
+
+export interface FulfillmentInput {
+  stage: FulfillmentStage;
+  occurredOn: string;
+  dueDate?: string | null;
+  documentNumber?: string | null;
+  amountCents?: number | null;
+  notes?: string | null;
+}

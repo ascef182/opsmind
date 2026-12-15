@@ -277,6 +277,7 @@ model Organization {
   suppliers                Supplier[]
   sicafProfile             SicafProfile?
   sicafLevels              SicafLevel[]
+  fulfillmentEvents        ProcurementFulfillmentEvent[]
   supplierQuotes           SupplierQuote[]
   dispensaRadarSettings    DispensaRadarSettings?
 
@@ -2412,13 +2413,14 @@ model ProcurementOpportunity {
   createdAt           DateTime            @default(now()) @map("created_at")
   updatedAt           DateTime            @updatedAt @map("updated_at")
 
-  organization   Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  editalDocument Document?                 @relation("ProcurementEditalDocument", fields: [editalDocumentId], references: [id], onDelete: SetNull)
-  customer       Customer?                 @relation(fields: [customerId], references: [id], onDelete: SetNull)
-  contract       Contract?                 @relation(fields: [contractId], references: [id], onDelete: SetNull)
+  organization   Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  editalDocument Document?                     @relation("ProcurementEditalDocument", fields: [editalDocumentId], references: [id], onDelete: SetNull)
+  customer       Customer?                     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  contract       Contract?                     @relation(fields: [contractId], references: [id], onDelete: SetNull)
   requirements   ProcurementRequirement[]
   statusChanges  ProcurementStatusChange[]
   items          ProcurementItem[]
+  fulfillment    ProcurementFulfillmentEvent[]
 
   @@unique([organizationId, sourceRef])
   @@index([organizationId, status, sessionDate])
@@ -2448,6 +2450,38 @@ model ProcurementItem {
   @@unique([opportunityId, number])
   @@index([organizationId])
   @@map("procurement_items")
+}
+
+enum FulfillmentStage {
+  EMPENHO
+  PEDIDO_FORNECEDOR
+  ENTREGA
+  NOTA_FISCAL
+  ATESTE
+  PAGO
+}
+
+// Execução de uma licitação ganha, do empenho ao pagamento. Uma linha por etapa.
+model ProcurementFulfillmentEvent {
+  id             String           @id @default(uuid())
+  organizationId String           @map("organization_id")
+  opportunityId  String           @map("opportunity_id")
+  stage          FulfillmentStage
+  occurredOn     DateTime         @map("occurred_on") @db.Date
+  dueDate        DateTime?        @map("due_date") @db.Date
+  documentNumber String?          @map("document_number")
+  amountCents    Int?             @map("amount_cents")
+  notes          String?          @db.Text
+  actorType      AuditActorType   @map("actor_type")
+  actorId        String?          @map("actor_id")
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  opportunity  ProcurementOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@unique([opportunityId, stage])
+  @@index([organizationId, stage])
+  @@map("procurement_fulfillment_events")
 }
 
 enum SicafLevelStatus {

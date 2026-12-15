@@ -11,6 +11,8 @@ import { ComplianceController } from './compliance.controller';
 import { ComplianceService } from './compliance.service';
 import { DispensaRadarController } from './dispensa-radar.controller';
 import { DispensaRadarService } from './dispensa-radar.service';
+import { FulfillmentController } from './fulfillment.controller';
+import { FulfillmentService } from './fulfillment.service';
 import { SicafController } from './sicaf.controller';
 import { SuppliersController } from './suppliers.controller';
 import { SuppliersService } from './suppliers.service';
@@ -25,7 +27,7 @@ import { TechnicalCertificatesService } from './technical-certificates.service';
 
 @Module({
   imports: [FinanceModule, CustomersModule],
-  controllers: [CompanyProfileController, RevenueController, SimplesController, ComplianceController, AccountingController, ProcurementController, DispensaRadarController, SicafController, SuppliersController],
+  controllers: [CompanyProfileController, RevenueController, SimplesController, ComplianceController, AccountingController, ProcurementController, DispensaRadarController, SicafController, SuppliersController, FulfillmentController],
   providers: [
     CompanyProfileService,
     RevenueService,
@@ -37,6 +39,7 @@ import { TechnicalCertificatesService } from './technical-certificates.service';
     DispensaRadarService,
     SicafService,
     SuppliersService,
+    FulfillmentService,
     TenantGuard,
     RolesGuard,
   ],

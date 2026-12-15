@@ -135,6 +135,7 @@ export type {
   SupplierQuote,
   SicafProfile,
   SicafLevel,
+  ProcurementFulfillmentEvent,
   ProcurementRequirement,
   ProcurementStatus,
   ProcurementModality,
