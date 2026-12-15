@@ -88,4 +88,20 @@ describe('PncpGatewayService', () => {
     const failing = new PncpGatewayService(jest.fn().mockResolvedValue({ ok: false, status: 500 }) as unknown as typeof fetch);
     await expect(failing.listItems('51885242000140', 2026, 59)).rejects.toThrow('PNCP respondeu 500');
   });
+
+  it('listDocuments devolve só documentos ativos hospedados no PNCP', async () => {
+    const fetchImpl = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => [
+        { titulo: 'Edital', tipoDocumentoNome: 'Aviso de Contratação Direta', url: 'https://pncp.gov.br/pncp-api/v1/orgaos/1/compras/2026/1/arquivos/1', statusAtivo: true, dataPublicacaoPncp: '2026-12-10T15:39:06' },
+        { titulo: 'Removido', url: 'https://pncp.gov.br/x', statusAtivo: false },
+        { titulo: 'Fora', url: 'https://evil.example/x.pdf', statusAtivo: true },
+      ],
+    });
+    const docs = await new PncpGatewayService(fetchImpl as never).listDocuments('46341038000129', 2026, 821);
+    expect(docs).toEqual([
+      { title: 'Edital', kind: 'Aviso de Contratação Direta', url: 'https://pncp.gov.br/pncp-api/v1/orgaos/1/compras/2026/1/arquivos/1', publishedAt: '2026-12-10T15:39:06' },
+    ]);
+  });
 });

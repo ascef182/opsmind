@@ -498,6 +498,7 @@ export interface OpportunityDetail extends Omit<OpportunitySummary, 'readiness'>
   nextStatuses: ProcurementStatus[];
   requirements: Requirement[];
   items: ProcurementItem[];
+  delivery: DeliveryPlan;
   readiness: {
     referenceDate: string;
     metCount: number;
@@ -690,4 +691,21 @@ export interface FulfillmentInput {
   documentNumber?: string | null;
   amountCents?: number | null;
   notes?: string | null;
+}
+
+export type DeliveryMode = 'SUPPLIER_SHIPS' | 'SELF' | 'COURIER' | 'PICKUP';
+
+export interface DeliveryPlan {
+  address: string | null;
+  deadlineDays: number | null;
+  mode: DeliveryMode | null;
+  costCents: number | null;
+  notes: string | null;
+}
+
+export interface PncpDocument {
+  title: string;
+  kind: string;
+  url: string;
+  publishedAt: string | null;
 }

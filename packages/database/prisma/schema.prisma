@@ -2385,33 +2385,38 @@ model TechnicalCertificate {
 }
 
 model ProcurementOpportunity {
-  id                  String              @id @default(uuid())
-  organizationId      String              @map("organization_id")
-  agency              String
+  id                   String              @id @default(uuid())
+  organizationId       String              @map("organization_id")
+  agency               String
   // UASG ou código do órgão no portal.
-  agencyCode          String?             @map("agency_code")
-  processNumber       String?             @map("process_number")
-  modality            ProcurementModality
-  object              String              @db.Text
-  editalUrl           String?             @map("edital_url")
-  sessionDate         DateTime?           @map("session_date") @db.Date
-  proposalDeadline    DateTime?           @map("proposal_deadline") @db.Date
-  estimatedValueCents Int?                @map("estimated_value_cents")
+  agencyCode           String?             @map("agency_code")
+  processNumber        String?             @map("process_number")
+  modality             ProcurementModality
+  object               String              @db.Text
+  editalUrl            String?             @map("edital_url")
+  sessionDate          DateTime?           @map("session_date") @db.Date
+  proposalDeadline     DateTime?           @map("proposal_deadline") @db.Date
+  estimatedValueCents  Int?                @map("estimated_value_cents")
   // Origem automática: 'PNCP' + número de controle do PNCP. Nulo = cadastro manual.
-  source              String?
-  sourceRef           String?             @map("source_ref")
-  proposalClosesAt    DateTime?           @map("proposal_closes_at") @db.Timestamptz(3)
-  editalDocumentId    String?             @map("edital_document_id")
-  status              ProcurementStatus   @default(RADAR)
-  statusChangedAt     DateTime            @default(now()) @map("status_changed_at")
-  notes               String?             @db.Text
-  customerId          String?             @map("customer_id")
-  contractId          String?             @unique @map("contract_id")
-  convertedAt         DateTime?           @map("converted_at")
-  actorType           AuditActorType      @map("actor_type")
-  actorId             String?             @map("actor_id")
-  createdAt           DateTime            @default(now()) @map("created_at")
-  updatedAt           DateTime            @updatedAt @map("updated_at")
+  source               String?
+  sourceRef            String?             @map("source_ref")
+  deliveryAddress      String?             @map("delivery_address")
+  deliveryDeadlineDays Int?                @map("delivery_deadline_days")
+  deliveryMode         String?             @map("delivery_mode")
+  deliveryCostCents    Int?                @map("delivery_cost_cents")
+  deliveryNotes        String?             @map("delivery_notes") @db.Text
+  proposalClosesAt     DateTime?           @map("proposal_closes_at") @db.Timestamptz(3)
+  editalDocumentId     String?             @map("edital_document_id")
+  status               ProcurementStatus   @default(RADAR)
+  statusChangedAt      DateTime            @default(now()) @map("status_changed_at")
+  notes                String?             @db.Text
+  customerId           String?             @map("customer_id")
+  contractId           String?             @unique @map("contract_id")
+  convertedAt          DateTime?           @map("converted_at")
+  actorType            AuditActorType      @map("actor_type")
+  actorId              String?             @map("actor_id")
+  createdAt            DateTime            @default(now()) @map("created_at")
+  updatedAt            DateTime            @updatedAt @map("updated_at")
 
   organization   Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   editalDocument Document?                     @relation("ProcurementEditalDocument", fields: [editalDocumentId], references: [id], onDelete: SetNull)

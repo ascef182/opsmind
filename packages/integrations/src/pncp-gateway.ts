@@ -37,6 +37,13 @@ export interface PncpItem {
   status: string | null;
 }
 
+export interface PncpDocument {
+  title: string;
+  kind: string;
+  url: string;
+  publishedAt: string | null;
+}
+
 export interface PncpPage<T> {
   items: T[];
   totalPages: number;
@@ -107,6 +114,7 @@ export function mapPncpItem(raw: unknown): PncpItem | null {
 export interface PncpGateway {
   listOpenDispensas(params: { uf?: string; closingUntil: string; page: number }): Promise<PncpPage<PncpDispensa>>;
   listItems(orgCnpj: string, year: number, sequence: number): Promise<PncpItem[]>;
+  listDocuments(orgCnpj: string, year: number, sequence: number): Promise<PncpDocument[]>;
 }
 
 export const PNCP_GATEWAY = Symbol('PNCP_GATEWAY');
@@ -141,6 +149,22 @@ export class PncpGatewayService implements PncpGateway {
     }
     const body = await this.get(`/pncp/v1/orgaos/${orgCnpj}/compras/${year}/${sequence}/itens`);
     return (Array.isArray(body) ? body : []).map(mapPncpItem).filter((i): i is PncpItem => i !== null);
+  }
+
+  async listDocuments(orgCnpj: string, year: number, sequence: number): Promise<PncpDocument[]> {
+    if (!/^\d{14}$/.test(orgCnpj) || !Number.isInteger(year) || !Number.isInteger(sequence)) {
+      throw new Error('identificação da compra inválida');
+    }
+    const body = await this.get(`/pncp/v1/orgaos/${orgCnpj}/compras/${year}/${sequence}/arquivos`);
+    return (Array.isArray(body) ? body : [])
+      .map(obj)
+      .filter((d) => d.statusAtivo !== false && typeof d.url === 'string' && d.url.startsWith('https://pncp.gov.br/'))
+      .map((d) => ({
+        title: String(d.titulo ?? d.tipoDocumentoNome ?? 'Documento'),
+        kind: String(d.tipoDocumentoNome ?? 'Documento'),
+        url: d.url as string,
+        publishedAt: typeof d.dataPublicacaoPncp === 'string' ? d.dataPublicacaoPncp : null,
+      }));
   }
 
   private async get(path: string): Promise<unknown> {
