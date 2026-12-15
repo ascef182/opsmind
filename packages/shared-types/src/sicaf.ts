@@ -38,21 +38,26 @@ export const SICAF_LEVEL_INFO: Record<SicafLevel, SicafLevelInfo> = {
   2: {
     level: 2,
     title: 'Habilitação jurídica',
-    summary: 'Comprova que a empresa existe e quem a representa.',
-    documents: ['Ato constitutivo (para MEI, o CCMEI)', 'Documento do responsável legal'],
+    summary:
+      'Comprova que a empresa existe e quem a representa. O quadro societário vem da Receita por interoperabilidade.',
+    documents: [
+      'Para MEI: o CCMEI (o SICAF chama de documento SIMEI)',
+      'Responsável legal, com documento de identidade válido em todo o país',
+      'Cônjuge de sócios e dirigentes, quando houver (orientação do TCU para achar parentesco e sócios comuns)',
+    ],
     certificateTypes: [],
-    meiNotes: 'O CCMEI substitui contrato social.',
+    meiNotes: 'O CCMEI substitui registro comercial e contrato social.',
   },
   3: {
     level: 3,
     title: 'Regularidade fiscal e trabalhista federal',
     summary:
-      'Receita Federal/PGFN, FGTS e Justiça do Trabalho. A CND federal vem automática por interoperabilidade quando o CPF/CNPJ está regular e ativo na Receita.',
+      'Receita Federal/PGFN, FGTS e Justiça do Trabalho. Para cada um o SICAF pede o tipo de comprovante (certidão ou decisão judicial), a validade e o PDF. A CND federal vem automática por interoperabilidade quando o CPF/CNPJ está regular e ativo na Receita.',
     documents: [
       'CND federal (Receita/PGFN): automática no SICAF; só pela internet',
       'CPEN por decisão judicial: o fornecedor inclui no SICAF (Portaria Conjunta RFB/PGFN nº 103/2021)',
       'CRF do FGTS (Caixa)',
-      'CNDT (Justiça do Trabalho)',
+      'CNDT (TST): também pede o código de controle da certidão',
     ],
     certificateTypes: ['CND_FEDERAL', 'FGTS_CRF', 'CNDT_TRABALHISTA'],
     meiNotes: null,
@@ -60,26 +65,30 @@ export const SICAF_LEVEL_INFO: Record<SicafLevel, SicafLevelInfo> = {
   4: {
     level: 4,
     title: 'Regularidade fiscal estadual, distrital e municipal',
-    summary: 'Certidões de débitos do estado e do município da sede.',
-    documents: ['Certidão estadual (SEFAZ e dívida ativa do estado)', 'Certidão municipal de tributos mobiliários'],
+    summary:
+      'Inscrição estadual e municipal (com comprovante) e certidões de regularidade do estado e do município. Tipo de comprovante: certidão, decisão judicial ou isenção, com código de controle, validade e PDF.',
+    documents: ['Inscrição estadual e municipal', 'Certidão estadual/distrital', 'Certidão municipal'],
     certificateTypes: ['ESTADUAL', 'MUNICIPAL'],
-    meiNotes: 'MEI de comércio em SP costuma ter inscrição estadual; confira na SEFAZ-SP.',
+    meiNotes:
+      'O SICAF dispensa o MEI deste nível. Se um edital pedir certidão estadual ou municipal, apresente à parte (e registre em Obrigações e certidões).',
   },
   5: {
     level: 5,
     title: 'Qualificação técnica',
-    summary: 'Atestados de capacidade técnica e registros em conselhos, quando o edital exigir.',
-    documents: ['Atestados de capacidade técnica', 'Registro no conselho profissional, se houver'],
+    summary: 'Registro em entidade de classe e certificações técnicas (atestados), quando o edital exigir.',
+    documents: ['Entidade de classe, se houver', 'Certificações e atestados de capacidade técnica'],
     certificateTypes: [],
-    meiNotes: 'Para revenda de bens costuma ser dispensável; preencha quando tiver o primeiro atestado.',
+    meiNotes: 'Para revenda de bens costuma ser dispensável; inclua quando tiver o primeiro atestado.',
   },
   6: {
     level: 6,
     title: 'Qualificação econômico-financeira',
-    summary: 'Saúde financeira: balanço e certidão de falência e recuperação judicial.',
-    documents: ['Certidão negativa de falência e recuperação judicial', 'Balanço patrimonial'],
+    summary:
+      'Balanços patrimoniais. Para licitação pela Lei 14.133 o SICAF orienta balanço, DRE e demais demonstrações dos dois últimos exercícios (art. 69, I).',
+    documents: ['Balanço patrimonial e DRE dos dois últimos exercícios', 'Certidão negativa de falência, se o edital pedir'],
     certificateTypes: ['FALENCIA'],
-    meiNotes: 'MEI é dispensado de balanço (LC 123/2006, art. 68), mas a certidão de falência pode ser pedida.',
+    meiNotes:
+      'MEI não é obrigado a escrituração contábil (LC 123), mas o SICAF orienta o balanço pela 14.133. Em dispensa de pequeno valor ou entrega imediata essa documentação pode ser dispensada (art. 70, III): confira no aviso de cada dispensa.',
   },
 };
 

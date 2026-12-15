@@ -21,10 +21,26 @@ No código, este conhecimento vive em `packages/shared-types/src/sicaf.ts` (`SIC
 - A certidão positiva com efeitos de negativa (CPEN) emitida por força de decisão judicial deve ser incluída no
   sistema pelo próprio fornecedor (Portaria Conjunta RFB/PGFN nº 103/2021, que altera a nº 1.751/2014).
 
+## O que cada tela do SICAF pede
+
+- **Nível 2:** para MEI, o CCMEI (chamado de documento SIMEI) e o responsável legal com identidade válida no país.
+  O quadro societário vem da Receita. O TCU orienta informar cônjuge de sócios e dirigentes (Acórdãos 2136/2006 e
+  662/2013), para os órgãos checarem parentesco, sócios comuns e endereços iguais.
+- **Nível 3:** Receita/PGFN, FGTS e TST, cada um com tipo de comprovante (certidão ou decisão judicial), validade e
+  PDF; a CNDT também pede o código de controle.
+- **Nível 4:** inscrição estadual e municipal com comprovante, e certidões estadual/distrital e municipal (certidão,
+  decisão judicial ou isenção), com código de controle, validade e PDF.
+- **Nível 5:** entidade de classe e certificações técnicas.
+- **Nível 6:** balanços patrimoniais.
+
 ## MEI
 
-- O CCMEI substitui o contrato social no nível 2.
-- O MEI é dispensado de balanço patrimonial (LC 123/2006, art. 68), mas a certidão de falência pode ser exigida.
+- O CCMEI substitui registro comercial e contrato social no nível 2.
+- **O SICAF dispensa o MEI do nível IV.** Se um edital pedir certidão estadual ou municipal, ela é apresentada à parte.
+- Nível 6: o MEI não é obrigado a escrituração contábil (LC 123/2006), mas o SICAF orienta que, para licitação pela
+  Lei 14.133, o balanço, a DRE e as demonstrações dos dois últimos exercícios são obrigatórios (art. 69, I). Em
+  contratação de pequeno valor ou entrega imediata essa documentação pode ser dispensada (art. 70, III): conferir no
+  aviso de cada dispensa.
 - O nível 5 costuma ser dispensável na revenda de bens; preencha quando houver o primeiro atestado.
 
 ## Como o OpsMind usa
