@@ -9,6 +9,8 @@ import { CompanyProfileController } from './company-profile.controller';
 import { CompanyProfileService } from './company-profile.service';
 import { ComplianceController } from './compliance.controller';
 import { ComplianceService } from './compliance.service';
+import { DispensaRadarController } from './dispensa-radar.controller';
+import { DispensaRadarService } from './dispensa-radar.service';
 import { ProcurementController } from './procurement.controller';
 import { ProcurementService } from './procurement.service';
 import { RevenueController } from './revenue.controller';
@@ -19,7 +21,7 @@ import { TechnicalCertificatesService } from './technical-certificates.service';
 
 @Module({
   imports: [FinanceModule, CustomersModule],
-  controllers: [CompanyProfileController, RevenueController, SimplesController, ComplianceController, AccountingController, ProcurementController],
+  controllers: [CompanyProfileController, RevenueController, SimplesController, ComplianceController, AccountingController, ProcurementController, DispensaRadarController],
   providers: [
     CompanyProfileService,
     RevenueService,
@@ -28,6 +30,7 @@ import { TechnicalCertificatesService } from './technical-certificates.service';
     AccountingService,
     TechnicalCertificatesService,
     ProcurementService,
+    DispensaRadarService,
     TenantGuard,
     RolesGuard,
   ],

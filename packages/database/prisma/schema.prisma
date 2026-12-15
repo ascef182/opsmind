@@ -273,6 +273,8 @@ model Organization {
   procurementOpportunities ProcurementOpportunity[]
   procurementStatusChanges ProcurementStatusChange[]
   procurementRequirements  ProcurementRequirement[]
+  procurementItems         ProcurementItem[]
+  dispensaRadarSettings    DispensaRadarSettings?
 
   @@map("organizations")
 }
@@ -2390,6 +2392,10 @@ model ProcurementOpportunity {
   sessionDate         DateTime?           @map("session_date") @db.Date
   proposalDeadline    DateTime?           @map("proposal_deadline") @db.Date
   estimatedValueCents Int?                @map("estimated_value_cents")
+  // Origem automática: 'PNCP' + número de controle do PNCP. Nulo = cadastro manual.
+  source              String?
+  sourceRef           String?             @map("source_ref")
+  proposalClosesAt    DateTime?           @map("proposal_closes_at") @db.Timestamptz(3)
   editalDocumentId    String?             @map("edital_document_id")
   status              ProcurementStatus   @default(RADAR)
   statusChangedAt     DateTime            @default(now()) @map("status_changed_at")
@@ -2408,9 +2414,54 @@ model ProcurementOpportunity {
   contract       Contract?                 @relation(fields: [contractId], references: [id], onDelete: SetNull)
   requirements   ProcurementRequirement[]
   statusChanges  ProcurementStatusChange[]
+  items          ProcurementItem[]
 
+  @@unique([organizationId, sourceRef])
   @@index([organizationId, status, sessionDate])
   @@map("procurement_opportunities")
+}
+
+// Itens de uma oportunidade importada (PNCP). Valores do órgão, em centavos.
+model ProcurementItem {
+  id                  String   @id @default(uuid())
+  organizationId      String   @map("organization_id")
+  opportunityId       String   @map("opportunity_id")
+  number              Int
+  description         String   @db.Text
+  quantity            Decimal  @db.Decimal(14, 4)
+  unit                String?
+  estimatedUnitCents  Int?     @map("estimated_unit_cents")
+  estimatedTotalCents Int?     @map("estimated_total_cents")
+  isMaterial          Boolean? @map("is_material")
+  meEppOnly           Boolean  @default(false) @map("me_epp_only")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  opportunity  ProcurementOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@unique([opportunityId, number])
+  @@index([organizationId])
+  @@map("procurement_items")
+}
+
+// Política do radar de dispensas da organização (uma por org, desligada por padrão).
+model DispensaRadarSettings {
+  organizationId String    @id @map("organization_id")
+  enabled        Boolean   @default(false)
+  ufs            String[]  @default([])
+  keywords       String[]  @default([])
+  minValueCents  Int       @default(50000) @map("min_value_cents")
+  maxValueCents  Int       @default(500000) @map("max_value_cents")
+  minMarginBps   Int       @default(1500) @map("min_margin_bps")
+  cashCents      Int       @default(0) @map("cash_cents")
+  creditCents    Int       @default(0) @map("credit_cents")
+  lastScanAt     DateTime? @map("last_scan_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("dispensa_radar_settings")
 }
 
 // Histórico append-only das mudanças de status.

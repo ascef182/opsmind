@@ -32,3 +32,4 @@ export * from './compliance-calendar';
 export * from './accounting';
 export * from './procurement';
 export * from './dispensa-margin';
+export * from './dispensa-radar';
