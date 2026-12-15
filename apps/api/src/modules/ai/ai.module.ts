@@ -35,6 +35,9 @@ import { ListDealsTool } from './tools/list-deals.tool';
 import { GenerateDealProposalTool } from './tools/generate-deal-proposal.tool';
 import { GetSalesForecastTool } from './tools/get-sales-forecast.tool';
 import { GetFinancialSummaryTool } from './tools/get-financial-summary.tool';
+import { ListDispensasTool } from './tools/list-dispensas.tool';
+import { EvaluateDispensaMarginTool } from './tools/evaluate-dispensa-margin.tool';
+import { OpsGovModule } from '../opsgov/opsgov.module';
 import { FinanceModule } from '../finance/finance.module';
 import { TenantGuard } from '../../shared/guards/tenant.guard';
 
@@ -49,6 +52,7 @@ import { TenantGuard } from '../../shared/guards/tenant.guard';
     DealsModule,
     DashboardModule,
     FinanceModule,
+    OpsGovModule,
   ],
   controllers: [AiController],
   providers: [
@@ -78,6 +82,8 @@ import { TenantGuard } from '../../shared/guards/tenant.guard';
     GetSalesForecastTool,
     GetFinancialSummaryTool,
     ProposeSignalCodeTool,
+    ListDispensasTool,
+    EvaluateDispensaMarginTool,
     {
       provide: AI_TOOLS,
       useFactory: (
@@ -102,6 +108,8 @@ import { TenantGuard } from '../../shared/guards/tenant.guard';
         getSalesForecast: GetSalesForecastTool,
         getFinancialSummary: GetFinancialSummaryTool,
         proposeSignalCode: ProposeSignalCodeTool,
+        listDispensas: ListDispensasTool,
+        evaluateDispensaMargin: EvaluateDispensaMarginTool,
       ): AiTool[] => [
         getCustomer,
         searchCustomers,
@@ -124,6 +132,8 @@ import { TenantGuard } from '../../shared/guards/tenant.guard';
         getSalesForecast,
         getFinancialSummary,
         proposeSignalCode,
+        listDispensas,
+        evaluateDispensaMargin,
       ],
       inject: [
         GetCustomerTool,
@@ -147,6 +157,8 @@ import { TenantGuard } from '../../shared/guards/tenant.guard';
         GetSalesForecastTool,
         GetFinancialSummaryTool,
         ProposeSignalCodeTool,
+        ListDispensasTool,
+        EvaluateDispensaMarginTool,
       ],
     },
   ],
