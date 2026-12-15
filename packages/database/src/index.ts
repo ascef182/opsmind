@@ -129,6 +129,8 @@ export type {
   TechnicalCertificate,
   ProcurementOpportunity,
   ProcurementStatusChange,
+  ProcurementItem,
+  DispensaRadarSettings,
   ProcurementRequirement,
   ProcurementStatus,
   ProcurementModality,

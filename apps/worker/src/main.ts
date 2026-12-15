@@ -8,6 +8,7 @@ import {
   ExploriumGatewayService,
   CamofoxGatewayService,
   ContactEnrichmentGatewayService,
+  PncpGatewayService,
   type ApifyGateway,
   type ExploriumGateway,
   type CamofoxGateway,
@@ -33,6 +34,7 @@ import { scanTaskDueReminders } from './task-due-reminder-scan';
 import { scanMeetingReminders } from './meeting-reminder-scan';
 import { scanSpendAlerts } from './spend-alert-scan';
 import { scanComplianceReminders } from './opsgov-compliance-scan';
+import { scanDispensaRadar } from './dispensa-radar-scan';
 import { processAutomationJob } from './automation-processor';
 import { processLeadScrapeJob, type LeadScrapeGateways } from './lead-scrape-processor';
 import { processWebsiteProfileJob } from './website-profiler-processor';
@@ -441,6 +443,28 @@ async function main(): Promise<void> {
   }
   await runComplianceReminderScan();
   setInterval(runComplianceReminderScan, COMPLIANCE_REMINDER_SCAN_INTERVAL_MS);
+
+  // Radar de dispensas no PNCP (API pública, sem chave). A cada 2h: prazo de
+  // dispensa costuma ser de 3 dias úteis. `running` evita sobrepor dois scans
+  // lentos; a UNIQUE (organization_id, source_ref) cobre réplicas.
+  const DISPENSA_RADAR_SCAN_INTERVAL_MS = 7_200_000;
+  const pncpGateway = new PncpGatewayService();
+  let dispensaRadarRunning = false;
+  async function runDispensaRadarScan(): Promise<void> {
+    if (dispensaRadarRunning) return;
+    dispensaRadarRunning = true;
+    try {
+      const result = await scanDispensaRadar(prisma, pncpGateway);
+      if (result.organizations > 0) logger.info(result, 'radar de dispensas concluído');
+    } catch (error) {
+      logger.error({ err: error }, 'radar de dispensas falhou');
+      Sentry.captureException(error);
+    } finally {
+      dispensaRadarRunning = false;
+    }
+  }
+  void runDispensaRadarScan();
+  setInterval(runDispensaRadarScan, DISPENSA_RADAR_SCAN_INTERVAL_MS);
 
   logger.info(
     `OpsMind worker rodando — filas "${queue.name}" (scan a cada ${SCAN_INTERVAL_MS}ms), "${leadScrapeQueue.name}" e "${redditTopicScanWorker.name}"`,

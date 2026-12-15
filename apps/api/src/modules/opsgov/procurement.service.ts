@@ -55,10 +55,24 @@ export interface OpportunitySummary {
   sessionDate: string | null;
   proposalDeadline: string | null;
   estimatedValueCents: number | null;
+  source: string | null;
+  proposalClosesAt: string | null;
   status: ProcurementStatus;
   statusChangedAt: string;
   converted: boolean;
   readiness: ReadinessSummary;
+}
+
+export interface ProcurementItemView {
+  id: string;
+  number: number;
+  description: string;
+  quantity: number;
+  unit: string | null;
+  estimatedUnitCents: number | null;
+  estimatedTotalCents: number | null;
+  isMaterial: boolean | null;
+  meEppOnly: boolean;
 }
 
 export interface RequirementView {
@@ -85,6 +99,7 @@ export interface OpportunityDetail extends Omit<OpportunitySummary, 'readiness'>
   convertedAt: string | null;
   nextStatuses: ProcurementStatus[];
   requirements: RequirementView[];
+  items: ProcurementItemView[];
   readiness: ProcurementReadiness;
   statusChanges: Array<{
     id: string;
@@ -144,6 +159,7 @@ export class ProcurementService {
       include: {
         requirements: { include: REQUIREMENT_INCLUDE, orderBy: { createdAt: 'asc' } },
         statusChanges: { orderBy: { createdAt: 'asc' } },
+        items: { orderBy: { number: 'asc' } },
       },
     });
     if (!row) throw new NotFoundException('Licitação não encontrada');
@@ -158,6 +174,17 @@ export class ProcurementService {
       contractId: row.contractId,
       convertedAt: row.convertedAt?.toISOString() ?? null,
       nextStatuses: [...PROCUREMENT_TRANSITIONS[row.status]],
+      items: row.items.map((i) => ({
+        id: i.id,
+        number: i.number,
+        description: i.description,
+        quantity: i.quantity.toNumber(),
+        unit: i.unit,
+        estimatedUnitCents: i.estimatedUnitCents,
+        estimatedTotalCents: i.estimatedTotalCents,
+        isMaterial: i.isMaterial,
+        meEppOnly: i.meEppOnly,
+      })),
       requirements: row.requirements.map((req) => {
         const check = checks.get(req.id);
         return toRequirementView(req, check?.met ?? false, check?.reason ?? '');
@@ -555,6 +582,8 @@ export class ProcurementService {
       sessionDate: row.sessionDate ? toDateKey(row.sessionDate) : null,
       proposalDeadline: row.proposalDeadline ? toDateKey(row.proposalDeadline) : null,
       estimatedValueCents: row.estimatedValueCents,
+      source: row.source,
+      proposalClosesAt: row.proposalClosesAt?.toISOString() ?? null,
       status: row.status,
       statusChangedAt: row.statusChangedAt.toISOString(),
       converted: row.contractId !== null,
