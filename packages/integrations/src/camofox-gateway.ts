@@ -21,6 +21,28 @@ export interface CamofoxSearchResult {
 
 export interface CamofoxGateway {
   search(params: CamofoxSearchParams): Promise<CamofoxSearchResult[]>;
+  /** Busca web genérica (DuckDuckGo HTML), devolvendo o endereço real de cada resultado orgânico. */
+  searchWeb?(query: string, limit: number): Promise<CamofoxSearchResult[]>;
+}
+
+/** Os links do DuckDuckGo HTML são redirecionadores `duckduckgo.com/l/?uddg=<url real>`. */
+export function parseDuckDuckGoLinks(links: Array<{ url: string; text: string }>, limit: number): CamofoxSearchResult[] {
+  const out: CamofoxSearchResult[] = [];
+  const seen = new Set<string>();
+  for (const link of links) {
+    let real: string | null = null;
+    try {
+      const u = new URL(link.url);
+      if (/(^|\.)duckduckgo\.com$/.test(u.hostname) && u.pathname.startsWith('/l/')) real = u.searchParams.get('uddg');
+    } catch {
+      continue;
+    }
+    if (!real || seen.has(real)) continue;
+    seen.add(real);
+    out.push({ title: link.text.trim() || null, url: real, textContent: null, raw: {} });
+    if (out.length >= limit) break;
+  }
+  return out;
 }
 
 /**
@@ -195,6 +217,26 @@ export class CamofoxGatewayService implements CamofoxGateway {
     } finally {
       await this.closeTabSafely(tabId);
     }
+  }
+
+  async searchWeb(query: string, limit: number): Promise<CamofoxSearchResult[]> {
+    return this.rateLimiter.schedule(async () => {
+      const tabId = await this.createTab();
+      try {
+        await this.request('POST', `/tabs/${tabId}/navigate`, {
+          userId: DEFAULT_USER_ID,
+          url: `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}&kl=br-pt`,
+        });
+        for (let attempt = 0; attempt < RENDER_WAIT_MAX_ATTEMPTS; attempt++) {
+          await sleep(this.renderWaitMs);
+          const found = parseDuckDuckGoLinks(await this.getLinks(tabId), limit);
+          if (found.length > 0) return found;
+        }
+        return [];
+      } finally {
+        await this.closeTabSafely(tabId);
+      }
+    });
   }
 
   private async searchLinksWithRetry(tabId: string, limit: number): Promise<CamofoxSearchResult[]> {

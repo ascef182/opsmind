@@ -17,6 +17,8 @@ import { AiOneShotRunner } from '../ai/services/ai-one-shot-runner';
 import { AI_GATEWAY } from '../ai/gateway/ai-gateway.interface';
 import { ClaudeGatewayService } from '../ai/gateway/claude-gateway.service';
 import { EditalReaderService } from './edital-reader.service';
+import { SupplierDiscoveryService } from './supplier-discovery.service';
+import { ScrapingModule } from '../../infrastructure/scraping/scraping.module';
 import { SupplierInquiriesService } from './supplier-inquiries.service';
 import { DispensaPlanController } from './dispensa-plan.controller';
 import { DispensaPlanService } from './dispensa-plan.service';
@@ -35,7 +37,7 @@ import { SimplesService } from './simples.service';
 import { TechnicalCertificatesService } from './technical-certificates.service';
 
 @Module({
-  imports: [FinanceModule, CustomersModule],
+  imports: [FinanceModule, CustomersModule, ScrapingModule],
   controllers: [CompanyProfileController, RevenueController, SimplesController, ComplianceController, AccountingController, ProcurementController, DispensaRadarController, SicafController, SuppliersController, FulfillmentController, DispensaPlanController],
   providers: [
     CompanyProfileService,
@@ -50,6 +52,7 @@ import { TechnicalCertificatesService } from './technical-certificates.service';
     SuppliersService,
     FulfillmentService,
     SupplierInquiriesService,
+    SupplierDiscoveryService,
     DispensaPlanService,
     EditalReaderService,
     // Mesmo motivo de LeadsModule: AiModule importa OpsGovModule, então não dá para importar AiModule de volta.

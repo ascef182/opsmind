@@ -323,3 +323,19 @@ describe('CamofoxGatewayService', () => {
     });
   });
 });
+
+describe('parseDuckDuckGoLinks', () => {
+  it('decodifica o endereço real e ignora link repetido e link que não é resultado', () => {
+    const { parseDuckDuckGoLinks } = require('./camofox-gateway');
+    const r = parseDuckDuckGoLinks(
+      [
+        { url: 'https://html.duckduckgo.com/html/', text: '' },
+        { url: 'https://duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.loja.com.br%2Fprojetor&rut=abc', text: 'Projetores | Loja' },
+        { url: 'https://duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.loja.com.br%2Fprojetor&rut=abc', text: '' },
+      ],
+      5,
+    );
+    expect(r).toHaveLength(1);
+    expect(r[0].url).toBe('https://www.loja.com.br/projetor');
+  });
+});
