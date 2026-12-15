@@ -46,3 +46,35 @@ export function radarItemsInRange<T extends RadarItem>(
       i.estimatedTotalCents <= range.maxValueCents,
   );
 }
+
+export const DELIVERY_MODES = ['SUPPLIER_SHIPS', 'SELF', 'COURIER', 'PICKUP'] as const;
+export type DeliveryMode = (typeof DELIVERY_MODES)[number];
+
+export const DELIVERY_MODE_LABELS: Record<DeliveryMode, string> = {
+  SUPPLIER_SHIPS: 'O fornecedor entrega no órgão',
+  SELF: 'Eu levo',
+  COURIER: 'Uber, moto ou entregador',
+  PICKUP: 'O órgão retira',
+};
+
+export interface StandardRequirement {
+  type: 'CERTIDAO' | 'DOCUMENTO' | 'DECLARACAO';
+  description: string;
+  certificateType?: 'CND_FEDERAL' | 'FGTS_CRF' | 'CNDT_TRABALHISTA';
+}
+
+/**
+ * Habilitação que a dispensa eletrônica costuma pedir de um fornecedor de bens. É um ponto de partida:
+ * cada aviso pode pedir mais ou menos, e quem confirma é a pessoa, lendo o edital.
+ */
+export const DISPENSA_STANDARD_REQUIREMENTS: readonly StandardRequirement[] = [
+  { type: 'CERTIDAO', description: 'CND federal (Receita/PGFN)', certificateType: 'CND_FEDERAL' },
+  { type: 'CERTIDAO', description: 'CRF do FGTS', certificateType: 'FGTS_CRF' },
+  { type: 'CERTIDAO', description: 'CNDT (Justiça do Trabalho)', certificateType: 'CNDT_TRABALHISTA' },
+  { type: 'DOCUMENTO', description: 'Comprovante de situação no SICAF' },
+  { type: 'DOCUMENTO', description: 'CCMEI (documento SIMEI)' },
+  { type: 'DECLARACAO', description: 'Declaração de enquadramento como ME/EPP' },
+  { type: 'DECLARACAO', description: 'Declaração de inexistência de fato impeditivo' },
+  { type: 'DECLARACAO', description: 'Declaração de que não emprega menor (art. 7º, XXXIII, da Constituição)' },
+  { type: 'DECLARACAO', description: 'Declaração de cumprimento dos requisitos de habilitação' },
+];

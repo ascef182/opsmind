@@ -6,6 +6,7 @@ import {
   canTransitionProcurement,
   companyReadinessIssues,
   fromDateKey,
+  type DeliveryMode,
   isProcurementOpen,
   normalizeCnae,
   procurementReadiness,
@@ -101,6 +102,13 @@ export interface OpportunityDetail extends Omit<OpportunitySummary, 'readiness'>
   nextStatuses: ProcurementStatus[];
   requirements: RequirementView[];
   items: ProcurementItemView[];
+  delivery: {
+    address: string | null;
+    deadlineDays: number | null;
+    mode: DeliveryMode | null;
+    costCents: number | null;
+    notes: string | null;
+  };
   readiness: ProcurementReadiness;
   statusChanges: Array<{
     id: string;
@@ -176,6 +184,13 @@ export class ProcurementService {
       contractId: row.contractId,
       convertedAt: row.convertedAt?.toISOString() ?? null,
       nextStatuses: [...PROCUREMENT_TRANSITIONS[row.status]],
+      delivery: {
+        address: row.deliveryAddress,
+        deadlineDays: row.deliveryDeadlineDays,
+        mode: row.deliveryMode as DeliveryMode | null,
+        costCents: row.deliveryCostCents,
+        notes: row.deliveryNotes,
+      },
       items: row.items.map((i) => ({
         id: i.id,
         number: i.number,

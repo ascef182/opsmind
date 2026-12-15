@@ -69,6 +69,7 @@ function gateway(list: PncpDispensa[], items: PncpItem[] = [geladeira]): jest.Mo
   return {
     listOpenDispensas: jest.fn().mockResolvedValue({ items: list, totalPages: 1 }),
     listItems: jest.fn().mockResolvedValue(items),
+    listDocuments: jest.fn().mockResolvedValue([]),
   };
 }
 

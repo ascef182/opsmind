@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Circle, ExternalLink, Trash2 } from 'lucide-react';
 import { parseReaisToCents } from '@opsmind/shared-types';
+import { useApplyStandardChecklist } from '@/lib/opsgov/use-dispensa-plan';
 import { useCurrentMembership } from '@/lib/memberships/use-memberships';
 import { useCustomers } from '@/lib/customers/use-customers';
 import {
@@ -46,6 +47,7 @@ import { Field } from '@/components/finance/finance-ui';
 import { DocumentField, DocumentLink } from '@/components/opsgov/document-field';
 import { DispensaItemCalculator } from '@/components/opsgov/dispensa-calculator';
 import { ItemQuotes } from '@/components/opsgov/item-quotes';
+import { DeliveryPlanCard } from '@/components/opsgov/delivery-plan-card';
 import { FulfillmentCard } from '@/components/opsgov/fulfillment-card';
 import { ProcurementStatusPill, ReadinessBar, labelOptions } from '@/components/opsgov/procurement-ui';
 import { cn } from '@/lib/utils';
@@ -94,6 +96,18 @@ function ItemsCard({ organizationId, o, canCalculate }: { organizationId: string
         ))}
       </ul>
     </Card>
+  );
+}
+
+function StandardChecklistButton({ organizationId, opportunityId }: { organizationId: string; opportunityId: string }) {
+  const apply = useApplyStandardChecklist(organizationId, opportunityId);
+  return (
+    <div className="flex flex-col gap-1">
+      <Button size="sm" variant="secondary" className="w-fit" isLoading={apply.isPending} onClick={() => apply.mutate()}>
+        Montar checklist padrão de dispensa
+      </Button>
+      <p className="text-xs text-muted-foreground">Certidões, documentos e declarações que a dispensa costuma pedir. Confira com o aviso e ajuste.</p>
+    </div>
   );
 }
 
@@ -602,6 +616,8 @@ export default function LicitacaoPage() {
         {canWrite && <StatusActions organizationId={organizationId} o={o} />}
       </Card>
 
+      {o.modality === 'DISPENSA' && <DeliveryPlanCard organizationId={organizationId} o={o} canWrite={canWrite && isOpen} />}
+
       {o.items.length > 0 && <ItemsCard organizationId={organizationId} o={o} canCalculate={seesFinance && isOpen} />}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -627,6 +643,9 @@ export default function LicitacaoPage() {
                 />
               ))}
             </ul>
+          )}
+          {canWrite && isOpen && o.modality === 'DISPENSA' && (
+            <StandardChecklistButton organizationId={organizationId} opportunityId={o.id} />
           )}
           {canWrite && isOpen && (
             <AddRequirementForm organizationId={organizationId} opportunityId={o.id} technicalOptions={technicalOptions} />

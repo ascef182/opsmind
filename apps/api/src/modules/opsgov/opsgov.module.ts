@@ -11,6 +11,9 @@ import { ComplianceController } from './compliance.controller';
 import { ComplianceService } from './compliance.service';
 import { DispensaRadarController } from './dispensa-radar.controller';
 import { DispensaRadarService } from './dispensa-radar.service';
+import { PNCP_GATEWAY, PncpGatewayService } from '@opsmind/integrations';
+import { DispensaPlanController } from './dispensa-plan.controller';
+import { DispensaPlanService } from './dispensa-plan.service';
 import { FulfillmentController } from './fulfillment.controller';
 import { FulfillmentService } from './fulfillment.service';
 import { SicafController } from './sicaf.controller';
@@ -27,7 +30,7 @@ import { TechnicalCertificatesService } from './technical-certificates.service';
 
 @Module({
   imports: [FinanceModule, CustomersModule],
-  controllers: [CompanyProfileController, RevenueController, SimplesController, ComplianceController, AccountingController, ProcurementController, DispensaRadarController, SicafController, SuppliersController, FulfillmentController],
+  controllers: [CompanyProfileController, RevenueController, SimplesController, ComplianceController, AccountingController, ProcurementController, DispensaRadarController, SicafController, SuppliersController, FulfillmentController, DispensaPlanController],
   providers: [
     CompanyProfileService,
     RevenueService,
@@ -40,6 +43,8 @@ import { TechnicalCertificatesService } from './technical-certificates.service';
     SicafService,
     SuppliersService,
     FulfillmentService,
+    DispensaPlanService,
+    { provide: PNCP_GATEWAY, useFactory: () => new PncpGatewayService() },
     TenantGuard,
     RolesGuard,
   ],
