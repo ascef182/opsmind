@@ -57,6 +57,10 @@ function describeNotification(notification: Notification): string {
         days === null ? 'vence em breve' : days < 0 ? 'está vencida' : days === 0 ? 'vence hoje' : days === 1 ? 'vence amanhã' : `vence em ${days} dias`;
       return `Obrigação ${when}${typeof payload.title === 'string' ? `: ${payload.title}` : ''}`;
     }
+    case 'opsgov.dispensa_found': {
+      const count = typeof payload.count === 'number' ? payload.count : null;
+      return count === 1 ? 'Nova dispensa eletrônica no radar' : `${count ?? 'Novas'} dispensas eletrônicas no radar`;
+    }
     case 'opsgov.certificate_expiring':
       return payload.offsetDays === 0 ? 'Certidão vence hoje — renove antes de licitar' : 'Certidão vencendo em até 15 dias';
     default:
