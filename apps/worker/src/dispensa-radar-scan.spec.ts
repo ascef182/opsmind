@@ -128,6 +128,11 @@ describe('scanDispensaRadar', () => {
     expect((await scanDispensaRadar(prisma() as never, g2, NOW)).created).toBe(0);
   });
 
+  it('ignora compra cujos itens na faixa são serviço', async () => {
+    const g = gateway([dispensa()], [{ ...geladeira, kind: 'SERVICO' }]);
+    expect((await scanDispensaRadar(prisma() as never, g, NOW)).created).toBe(0);
+  });
+
   it('nunca mexe em oportunidade que alguém já tirou de RADAR', async () => {
     currentTx = buildTx({ id: 'opp-1', status: 'PROPOSTA' });
     const result = await scanDispensaRadar(prisma() as never, gateway([dispensa()]), NOW);
