@@ -151,13 +151,15 @@ export default function RadarPage() {
   const settings = useDispensaRadarSettings(organizationId, seesFinance);
   const opportunities = useOpportunities(organizationId);
   const [now] = useState(() => Date.now());
+  // Dá tempo de cotar com fornecedor e de regularizar certidão antes de ofertar.
+  const [minDays, setMinDays] = useState(0);
 
   const rows = useMemo(
     () =>
       (opportunities.data ?? [])
-        .filter((o) => o.source === 'PNCP' && o.status === 'RADAR' && o.proposalClosesAt && new Date(o.proposalClosesAt).getTime() > now)
+        .filter((o) => o.source === 'PNCP' && o.status === 'RADAR' && o.proposalClosesAt && new Date(o.proposalClosesAt).getTime() > now + minDays * 86_400_000)
         .sort((a, b) => (a.proposalClosesAt ?? '').localeCompare(b.proposalClosesAt ?? '')),
-    [opportunities.data, now],
+    [opportunities.data, now, minDays],
   );
 
   return (
@@ -174,6 +176,15 @@ export default function RadarPage() {
           <p className="text-xs text-muted-foreground">
             Mais urgentes primeiro. Abra uma para ver os itens e calcular a margem com o custo do fornecedor.
           </p>
+          <label className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+            Mostrar só as que fecham daqui a
+            <select className="rounded-md border border-border bg-ink-900 px-2 py-1 text-xs" value={minDays} onChange={(e) => setMinDays(Number(e.target.value))}>
+              <option value={0}>qualquer prazo</option>
+              <option value={2}>2 dias ou mais</option>
+              <option value={3}>3 dias ou mais</option>
+              <option value={5}>5 dias ou mais</option>
+            </select>
+          </label>
         </div>
         {opportunities.isLoading ? (
           <Skeleton className="h-40 w-full" />
