@@ -402,10 +402,75 @@ export interface OpportunitySummary {
   sessionDate: string | null;
   proposalDeadline: string | null;
   estimatedValueCents: number | null;
+  source: string | null;
+  proposalClosesAt: string | null;
   status: ProcurementStatus;
   statusChangedAt: string;
   converted: boolean;
   readiness: ReadinessSummary;
+}
+
+export interface ProcurementItem {
+  id: string;
+  number: number;
+  description: string;
+  quantity: number;
+  unit: string | null;
+  estimatedUnitCents: number | null;
+  estimatedTotalCents: number | null;
+  isMaterial: boolean | null;
+  meEppOnly: boolean;
+}
+
+export interface DispensaRadarSettings {
+  enabled: boolean;
+  ufs: string[];
+  keywords: string[];
+  usingDefaultKeywords: boolean;
+  minValueCents: number;
+  maxValueCents: number;
+  minMarginBps: number;
+  cashCents: number;
+  creditCents: number;
+  lastScanAt: string | null;
+}
+
+export type DispensaRadarSettingsInput = Partial<Omit<DispensaRadarSettings, 'usingDefaultKeywords' | 'lastScanAt'>>;
+
+export interface DispensaQuoteInput {
+  quantity: number;
+  bidUnitPriceCents: number;
+  supplierUnitCostCents: number;
+  freightCents: number;
+  otherCostsCents?: number;
+  cardFeeBps?: number;
+  supplierPaymentTermDays: number;
+  expectedGovernmentPaymentDays?: number;
+}
+
+export type DispensaRejectionReason =
+  | 'MARGEM_ABAIXO_DO_MINIMO'
+  | 'FORNECEDOR_SEM_PRAZO'
+  | 'CUSTO_ACIMA_DO_CAIXA'
+  | 'VALOR_FORA_DA_FAIXA';
+
+export const DISPENSA_REASON_LABELS: Record<DispensaRejectionReason, string> = {
+  MARGEM_ABAIXO_DO_MINIMO: 'Margem abaixo do mínimo',
+  FORNECEDOR_SEM_PRAZO: 'Fornecedor não fatura a prazo',
+  CUSTO_ACIMA_DO_CAIXA: 'Custo maior que caixa + cartão',
+  VALOR_FORA_DA_FAIXA: 'Valor fora da faixa do radar',
+};
+
+export interface DispensaMarginResult {
+  revenueCents: number;
+  totalCostCents: number;
+  profitCents: number;
+  marginBps: number;
+  minBidUnitPriceCents: number;
+  cashGapDays: number;
+  viable: boolean;
+  reasons: DispensaRejectionReason[];
+  uncoveredCash: boolean;
 }
 
 export interface Requirement {
@@ -432,6 +497,7 @@ export interface OpportunityDetail extends Omit<OpportunitySummary, 'readiness'>
   convertedAt: string | null;
   nextStatuses: ProcurementStatus[];
   requirements: Requirement[];
+  items: ProcurementItem[];
   readiness: {
     referenceDate: string;
     metCount: number;

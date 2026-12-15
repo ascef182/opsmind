@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 // Abas crescem a cada fase do OpsGov. `finance` = só MANAGER+ (a API é quem barra).
 const TABS = [
   { segment: '', label: 'Prontidão', finance: false },
+  { segment: 'radar', label: 'Radar de dispensas', finance: false },
   { segment: 'licitacoes', label: 'Licitações', finance: false },
   { segment: 'empresa', label: 'Empresa', finance: false },
   { segment: 'receita', label: 'Receita', finance: true },
