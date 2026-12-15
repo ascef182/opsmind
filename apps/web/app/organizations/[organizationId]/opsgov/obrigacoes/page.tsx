@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
+import { addDays, CERTIFICATE_USUAL_VALIDITY_DAYS } from '@opsmind/shared-types';
 import { useCurrentMembership } from '@/lib/memberships/use-memberships';
 import {
   useCertificates,
@@ -165,7 +166,9 @@ function NewCertificateDialog({ organizationId, open, onClose }: { organizationI
   const [issuer, setIssuer] = useState('');
   const [code, setCode] = useState('');
   const [issuedOn, setIssuedOn] = useState(todayKey());
-  const [validUntil, setValidUntil] = useState('');
+  const [typedValidUntil, setValidUntil] = useState<string | null>(null);
+  const usualDays = CERTIFICATE_USUAL_VALIDITY_DAYS[type];
+  const validUntil = typedValidUntil ?? (usualDays && issuedOn ? addDays(issuedOn, usualDays) : '');
   const [proof, setProof] = useState<UploadedDocument | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -178,6 +181,7 @@ function NewCertificateDialog({ organizationId, open, onClose }: { organizationI
       {
         onSuccess: () => {
           setProof(null);
+          setValidUntil(null);
           onClose();
         }, onError: (e) => setError(errorText(e, 'Não foi possível registrar a certidão.')) },
     );
@@ -208,7 +212,7 @@ function NewCertificateDialog({ organizationId, open, onClose }: { organizationI
             <Field label="Emissão">
               <Input type="date" value={issuedOn} onChange={(e) => setIssuedOn(e.target.value)} />
             </Field>
-            <Field label="Válida até">
+            <Field label="Válida até" hint={usualDays ? `Costuma valer ${usualDays} dias. Vale a data impressa.` : undefined}>
               <Input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
             </Field>
           </div>
