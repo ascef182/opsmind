@@ -25,7 +25,6 @@ export interface DispensaMarginInput {
 
 export const DISPENSA_REJECTION_REASONS = [
   'MARGEM_ABAIXO_DO_MINIMO',
-  'FORNECEDOR_SEM_PRAZO',
   'CUSTO_ACIMA_DO_CAIXA',
   'VALOR_FORA_DA_FAIXA',
 ] as const;
@@ -40,7 +39,7 @@ export interface DispensaMarginResult {
   cashGapDays: number;
   viable: boolean;
   reasons: DispensaRejectionReason[];
-  /** O governo paga depois do vencimento do fornecedor: cabe no cartão, mas precisa de atenção. */
+  /** O fornecedor é pago antes de o governo pagar: a diferença precisa sair do caixa ou do cartão. */
   uncoveredCash: boolean;
 }
 
@@ -75,8 +74,9 @@ export function evaluateDispensaMargin(input: DispensaMarginInput): DispensaMarg
 
   const reasons: DispensaRejectionReason[] = [];
   if (marginBps < policy.minMarginBps) reasons.push('MARGEM_ABAIXO_DO_MINIMO');
-  if (input.supplierPaymentTermDays === 0) reasons.push('FORNECEDOR_SEM_PRAZO');
-  if (totalCostCents > policy.cashCents + policy.creditCents) reasons.push('CUSTO_ACIMA_DO_CAIXA');
+  // Só precisa de dinheiro na mão quando o fornecedor é pago antes do governo pagar.
+  // Fornecedor que fatura para depois (boleto no vencimento) não consome caixa nem cartão.
+  if (cashGapDays > 0 && totalCostCents > policy.cashCents + policy.creditCents) reasons.push('CUSTO_ACIMA_DO_CAIXA');
   if (revenueCents < policy.minValueCents || revenueCents > policy.maxValueCents) reasons.push('VALOR_FORA_DA_FAIXA');
 
   return {

@@ -46,16 +46,23 @@ describe('evaluateDispensaMargin', () => {
     expect(r.reasons).toContain('MARGEM_ABAIXO_DO_MINIMO');
   });
 
-  it('reprova fornecedor que não fatura a prazo', () => {
+  it('aceita fornecedor que não fatura a prazo se o custo cabe no caixa mais o cartão', () => {
     const r = evaluateDispensaMargin(input({ supplierPaymentTermDays: 0 }));
-    expect(r.reasons).toContain('FORNECEDOR_SEM_PRAZO');
+    expect(r.viable).toBe(true);
+    expect(r.cashGapDays).toBe(30);
+  });
+
+  it('não exige caixa quando o fornecedor fatura para depois do pagamento do governo', () => {
+    const big = { quantity: 100, bidUnitPriceCents: 4_900, supplierUnitCostCents: 4_600, freightCents: 0 };
+    expect(evaluateDispensaMargin(input({ ...big, supplierPaymentTermDays: 30 })).reasons).not.toContain('CUSTO_ACIMA_DO_CAIXA');
+    expect(evaluateDispensaMargin(input({ ...big, supplierPaymentTermDays: 0 })).reasons).toContain('CUSTO_ACIMA_DO_CAIXA');
   });
 
   it('reprova custo maior que caixa mais crédito', () => {
-    const r = evaluateDispensaMargin(input({ quantity: 100, bidUnitPriceCents: 4_900, supplierUnitCostCents: 4_000, freightCents: 0 }));
+    const r = evaluateDispensaMargin(input({ quantity: 100, bidUnitPriceCents: 4_900, supplierUnitCostCents: 4_000, freightCents: 0, supplierPaymentTermDays: 0 }));
     expect(r.totalCostCents).toBe(400_000);
     expect(r.reasons).not.toContain('CUSTO_ACIMA_DO_CAIXA');
-    const over = evaluateDispensaMargin(input({ quantity: 100, bidUnitPriceCents: 4_900, supplierUnitCostCents: 4_600, freightCents: 0 }));
+    const over = evaluateDispensaMargin(input({ quantity: 100, bidUnitPriceCents: 4_900, supplierUnitCostCents: 4_600, freightCents: 0, supplierPaymentTermDays: 0 }));
     expect(over.reasons).toContain('CUSTO_ACIMA_DO_CAIXA');
   });
 

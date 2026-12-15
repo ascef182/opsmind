@@ -450,13 +450,11 @@ export interface DispensaQuoteInput {
 
 export type DispensaRejectionReason =
   | 'MARGEM_ABAIXO_DO_MINIMO'
-  | 'FORNECEDOR_SEM_PRAZO'
   | 'CUSTO_ACIMA_DO_CAIXA'
   | 'VALOR_FORA_DA_FAIXA';
 
 export const DISPENSA_REASON_LABELS: Record<DispensaRejectionReason, string> = {
   MARGEM_ABAIXO_DO_MINIMO: 'Margem abaixo do mínimo',
-  FORNECEDOR_SEM_PRAZO: 'Fornecedor não fatura a prazo',
   CUSTO_ACIMA_DO_CAIXA: 'Custo maior que caixa + cartão',
   VALOR_FORA_DA_FAIXA: 'Valor fora da faixa do radar',
 };
