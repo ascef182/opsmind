@@ -66,6 +66,19 @@ describe('OrganizationsService', () => {
       expect(result).toBe(org);
     });
 
+    it('aplica DEFAULT_AI_MONTHLY_BUDGET às organizações novas quando definido', async () => {
+      process.env.DEFAULT_AI_MONTHLY_BUDGET = '5';
+      try {
+        tx.organization.create.mockResolvedValue({ id: 'org-1', name: 'Acme', slug: 'acme' });
+        await service.create('user-1', { name: 'Acme' });
+        expect(tx.organization.create).toHaveBeenCalledWith({
+          data: { name: 'Acme', slug: 'acme', aiMonthlyBudget: 5 },
+        });
+      } finally {
+        delete process.env.DEFAULT_AI_MONTHLY_BUDGET;
+      }
+    });
+
     it('gera o slug a partir do nome quando ele não é informado', async () => {
       tx.organization.create.mockResolvedValue({ id: 'org-2', name: 'Acme Inc.', slug: 'acme-inc' });
       tx.membership.create.mockResolvedValue({});

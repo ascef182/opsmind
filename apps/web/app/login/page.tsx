@@ -12,6 +12,12 @@ import { ApiError } from '@/lib/api-client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, FormError } from '@/components/ui/card';
+import { env } from '@/lib/env';
+
+const demoCredentials =
+  env.NEXT_PUBLIC_DEMO_EMAIL && env.NEXT_PUBLIC_DEMO_PASSWORD
+    ? { email: env.NEXT_PUBLIC_DEMO_EMAIL, password: env.NEXT_PUBLIC_DEMO_PASSWORD }
+    : null;
 
 const loginSchema = z.object({
   email: z.string().email('E-mail inválido'),
@@ -62,6 +68,20 @@ export default function LoginPage() {
             Entrar
           </Button>
         </form>
+        {demoCredentials ? (
+          <div className="mt-4 rounded-md border border-border p-3 text-sm text-muted-foreground">
+            <p>Demo com dados fictícios, recriada a cada atualização.</p>
+            <Button
+              type="button"
+              variant="secondary"
+              className="mt-2 w-full"
+              isLoading={login.isPending}
+              onClick={() => login.mutate(demoCredentials, { onSuccess: () => router.push('/organizations') })}
+            >
+              Entrar na demo
+            </Button>
+          </div>
+        ) : null}
         <p className="mt-4 text-center text-sm text-muted-foreground">
           Não tem conta?{' '}
           <Link href="/register" className="font-medium text-accent-500 hover:underline">

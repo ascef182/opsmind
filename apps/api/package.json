@@ -12,7 +12,7 @@
     "test": "jest --passWithNoTests",
     "test:e2e": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-e2e.json",
     "eval": "ANTHROPIC_MODEL=claude-sonnet-5 tsx eval/run-eval.ts",
-    "vercel-build": "pnpm --filter @opsmind/database generate"
+    "vercel-build": "pnpm --filter @opsmind/database generate && pnpm --filter @opsmind/database db:deploy && pnpm --filter @opsmind/database seed:demo -- --reset"
   },
   "jest": {
     "moduleFileExtensions": [

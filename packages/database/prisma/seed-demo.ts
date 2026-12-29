@@ -66,6 +66,8 @@ async function main(): Promise<void> {
     create: { email: DEMO_EMAIL, name: 'Demo User', passwordHash, emailVerifiedAt: now },
   });
   await prisma.membership.create({ data: { userId: user.id, organizationId: org.id, role: 'OWNER' } });
+  // Every organization starts with its sales agent stopped, as in OrganizationsService.create.
+  await prisma.harveyAgent.create({ data: { organizationId: org.id } });
   const actor = { actorType: 'USER' as const, actorId: user.id };
   const base = { organizationId: org.id };
 

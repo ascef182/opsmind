@@ -9,7 +9,9 @@
     "migrate": "prisma migrate dev",
     "seed": "tsx prisma/seed.ts",
     "seed:opsgov": "tsx prisma/seed-opsgov.ts",
-    "seed:demo": "tsx prisma/seed-demo.ts"
+    "seed:demo": "tsx prisma/seed-demo.ts",
+    "db:prepare": "tsx scripts/prepare-db.ts",
+    "db:deploy": "tsx scripts/prepare-db.ts && prisma migrate deploy && tsx scripts/prepare-db.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

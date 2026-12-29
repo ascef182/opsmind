@@ -29,7 +29,15 @@ export class OrganizationsService {
 
     try {
       const organization = await this.prisma.runInTransaction(async (tx) => {
-        const org = await tx.organization.create({ data: { name: dto.name, slug } });
+        const defaultAiBudget = Number(process.env.DEFAULT_AI_MONTHLY_BUDGET);
+        const org = await tx.organization.create({
+          data: {
+            name: dto.name,
+            slug,
+            // Set on public demos so a visitor's new organization can't spend without a cap.
+            ...(defaultAiBudget > 0 ? { aiMonthlyBudget: defaultAiBudget } : {}),
+          },
+        });
         await tx.membership.create({
           data: { userId, organizationId: org.id, role: 'OWNER' },
         });

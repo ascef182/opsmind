@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Ip, Post } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, HttpCode, Ip, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
@@ -19,6 +19,9 @@ export class AuthController {
   @Public()
   @Post('register')
   register(@Body() dto: RegisterDto, @Ip() ip: string) {
+    if (process.env.REGISTRATION_ENABLED === 'false') {
+      throw new ForbiddenException('Cadastro desativado nesta instância');
+    }
     return this.authService.register(dto, ip);
   }
 
