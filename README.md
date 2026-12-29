@@ -184,6 +184,36 @@ pnpm seed:opsgov -- --org <slug> --since 2026-01-01 --cnaes packages/database/pr
 
 `seed-opsgov.local.json` is git-ignored, so your real data stays on your machine.
 
+## Deploying a public demo
+
+The web app and the API run on Vercel; Postgres (with pgvector) on Neon and Redis on Upstash, all on free tiers.
+The worker is not deployed: lead search and automations need a long-running process, so the demo shows seeded data
+for them instead.
+
+1. Create a Neon project and an Upstash Redis database.
+2. Create two Vercel projects from this repository: one with root directory `apps/api` (framework NestJS) and one
+   with `apps/web` (Next.js).
+3. Set the API's production variables:
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Neon's direct (unpooled) connection string, used for migrations |
+| `DATABASE_URL_APP` | Neon's pooled connection string with a new user and password, e.g. `postgresql://opsmind_app:<password>@<pooled-host>/neondb?sslmode=require`. `db:deploy` creates this role without `BYPASSRLS`, so every request goes through Row-Level Security |
+| `REDIS_URL` | Upstash's `rediss://` URL |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | two different values from `openssl rand -base64 48` |
+| `CORS_ORIGIN` | the web project's URL |
+| `QUEUE_CONSUMERS_ENABLED` | `false` |
+| `REGISTRATION_ENABLED` | `false` |
+| `DEFAULT_AI_MONTHLY_BUDGET` | e.g. `5` (USD per organization per month) |
+| `OUTREACH_GLOBAL_PAUSE` | `true`, so the demo never sends a message |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | optional; AI features stay off without them |
+
+4. Set the web's variables: `NEXT_PUBLIC_API_URL` (the API's URL), and `NEXT_PUBLIC_DEMO_EMAIL` /
+   `NEXT_PUBLIC_DEMO_PASSWORD` to show a one-click demo login.
+
+Each API deploy runs `vercel-build`: it generates the Prisma client, runs `db:deploy` (pgvector, app role,
+migrations, grants) and recreates the demo organization with `seed:demo -- --reset`.
+
 ## Documentation
 
 - [`CLAUDE.md`](CLAUDE.md): full architecture guide
