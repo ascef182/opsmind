@@ -130,7 +130,7 @@ export function extractWebsiteSignals(pages: FetchedPage[]): ExtractedSignal[] {
   }
 
   // Sinal de PRESENÇA (não ausência) de propósito: pra um CRM com IA pra
-  // WhatsApp (ZapDesk), o alvo comercial é "o negócio JÁ atende cliente
+  // WhatsApp (automação de WhatsApp), o alvo comercial é "o negócio JÁ atende cliente
   // pelo WhatsApp" (tem o que organizar/automatizar), não "o negócio não
   // tem WhatsApp" (nada pra essa oferta resolver ali). Confiança mais alta
   // que a maioria dos outros sinais (0.85) porque é evidência positiva

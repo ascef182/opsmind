@@ -13,7 +13,7 @@ function buildDeps() {
       updateMany: jest.fn(),
     },
     leadSignal: { findMany: jest.fn().mockResolvedValue([]) },
-    serviceOffering: { findFirst: jest.fn().mockResolvedValue(null) },
+    serviceOffering: { findFirst: jest.fn().mockResolvedValue(null), findMany: jest.fn().mockResolvedValue([]) },
     lead: {
       update: jest.fn().mockResolvedValue({ id: 'lead-1' }),
       findFirst: jest.fn().mockResolvedValue({ status: 'QUALIFIED' }),
@@ -1114,7 +1114,7 @@ describe('OutreachService.generateDraft — Sales Copy Intelligence', () => {
     expect(prisma.outreachMessage.create).not.toHaveBeenCalled();
   });
 
-  it('academia sem site com WhatsApp vai de ZapDesk', async () => {
+  it('academia sem site com WhatsApp vai de automação de WhatsApp', async () => {
     const { service, prisma, gateway, leadsService } = setup();
     leadsService.findByIdOrThrow.mockResolvedValue({
       ...baseLead,
@@ -1276,7 +1276,7 @@ describe('OutreachService.generateDraft — Sales Copy Intelligence', () => {
   it('roteiro de ligação sem os três blocos é refeito', async () => {
     const { service, gateway } = setup();
     gateway.sendMessage
-      .mockResolvedValueOnce(mockGatewayResponse('Oi, aqui é da Acme Studio. Posso mostrar?'))
+      .mockResolvedValueOnce(mockGatewayResponse('Oi, aqui é da Empresa Exemplo. Posso mostrar?'))
       .mockResolvedValueOnce(
         mockGatewayResponse('Abertura: Oi!\nPergunta de descoberta: Como chegam os clientes?\nPróximo passo: Posso mostrar?'),
       );

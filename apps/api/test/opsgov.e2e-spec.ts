@@ -56,7 +56,7 @@ describe('OpsGov (e2e)', () => {
     const { auth, base } = await newOrg('flow');
     const http = () => request(app.getHttpServer());
 
-    await http().put(`${base}/profile`).set(auth).send({ razaoSocial: 'Acme Studio', municipio: 'São Paulo', uf: 'sp' }).expect(200);
+    await http().put(`${base}/profile`).set(auth).send({ razaoSocial: 'Empresa Exemplo Ltda', municipio: 'São Paulo', uf: 'sp' }).expect(200);
     await http()
       .post(`${base}/registrations`)
       .set(auth)
@@ -84,7 +84,7 @@ describe('OpsGov (e2e)', () => {
     await http().post(`${base}/regimes`).set(auth).send({ regime: 'LUCRO_PRESUMIDO', ibsCbsMode: 'REGULAR', validFrom: '2026-06-01' }).expect(409);
 
     const overview = await http().get(base).set(auth).expect(200);
-    expect(overview.body.profile).toEqual(expect.objectContaining({ razaoSocial: 'Acme Studio', uf: 'SP', cnpj: '11444777000161' }));
+    expect(overview.body.profile).toEqual(expect.objectContaining({ razaoSocial: 'Empresa Exemplo Ltda', uf: 'SP', cnpj: '11444777000161' }));
     expect(overview.body.taxRegimePeriods).toEqual([
       expect.objectContaining({ regime: 'SIMPLES_NACIONAL', validFrom: '2027-01-01', validTo: null }),
       expect.objectContaining({ regime: 'SIMEI', validFrom: '2024-03-01', validTo: '2027-01-01' }),
@@ -424,7 +424,7 @@ describe('OpsGov (e2e)', () => {
       const root = `/organizations/${org.organizationId}/opsgov`;
       const http = () => request(app.getHttpServer());
 
-      await http().put(`${root}/company/profile`).set(org.auth).send({ razaoSocial: 'Acme Studio' }).expect(200);
+      await http().put(`${root}/company/profile`).set(org.auth).send({ razaoSocial: 'Empresa Exemplo Ltda' }).expect(200);
       await http()
         .post(`${root}/company/registrations`)
         .set(org.auth)

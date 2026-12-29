@@ -156,11 +156,11 @@ sua própria chave.
 Rótulos e textos da interface, ordem das colunas, heurísticas exatas do classificador além das listadas,
 formato interno dos DTOs.
 
-## 7. Conflitos para decisão (dados reais da Acme Studio)
+## 7. Conflitos para decisão (dados reais da primeira organização)
 
 - **C1 Metas e orçamento.** Havia uma configuração só, da organização inteira (30 pesquisas, 15 qualificados e 10
   contatos por dia). Copiada para 17 campanhas, a capacidade diária do Harvey sobe até 17×.
-- **C2 Fuso, país e idioma.** A "Campanha padrão" da Acme Studio ficou `US` / `en-US` / `America/New_York`, porque a
+- **C2 Fuso, país e idioma.** A "Campanha padrão" da primeira organização ficou `US` / `en-US` / `America/New_York`, porque a
   organização não tinha configuração de país e a Fase 1 assumiu EUA. Copiado, as campanhas de cidades de SP herdam isso.
 - **C3 Grafias.** Normalização junta maiúsculas, acentos e estado por extenso ("Imobiliaria" + "Imobiliária" em
   São Paulo viram uma campanha; "São Paulo" → SP). Não junta plural: "Barbearia — São Paulo/SP" e "Barbearias — São

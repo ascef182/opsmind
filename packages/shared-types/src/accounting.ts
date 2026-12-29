@@ -83,7 +83,7 @@ export interface DefaultAccountingDecision {
   question: string;
 }
 
-/** Decisões em aberto da passagem MEI → ME (Acme Studio, jan/2027). */
+/** Decisões em aberto comuns na passagem de MEI para ME (virada para 2027). */
 export const DEFAULT_ACCOUNTING_DECISIONS: readonly DefaultAccountingDecision[] = [
   {
     key: 'cnpj',

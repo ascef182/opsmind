@@ -270,7 +270,7 @@ describe('scoreLead', () => {
     // chamador (LeadsService.score()), não desta função pura.
     it('a oferta sugerida (matchedOfferingId) vem do bucket de sinais quando ele contribui MAIS pontos que o ICP/keyword, não sempre do keyword/ICP', () => {
       const whatsappOffering: ServiceOfferingIcp = {
-        id: 'offering-zapdesk',
+        id: 'offering-whatsapp',
         signals: [], // sem keyword match nenhum — só o sinal de investigação de site aponta pra cá
         targetIndustries: [],
         minEmployees: null,
@@ -290,7 +290,7 @@ describe('scoreLead', () => {
           rawContent: 'metalúrgica e usinagem de peças',
           firmographics: null,
           confirmedSignals: [
-            { signalCode: 'social.has_whatsapp_link', matchedOfferingId: 'offering-zapdesk' },
+            { signalCode: 'social.has_whatsapp_link', matchedOfferingId: 'offering-whatsapp' },
           ],
         },
         [restaurantOffering, whatsappOffering],
@@ -299,7 +299,7 @@ describe('scoreLead', () => {
       // 1 sinal confirmado => 5 pontos de signalFitPoints, maior que os ~5
       // do keyword match de 1/12 — desempate por estritamente maior garante
       // que o bucket de sinal só vence quando é de fato mais forte.
-      expect(result.matchedOfferingId).toBe('offering-zapdesk');
+      expect(result.matchedOfferingId).toBe('offering-whatsapp');
       expect(result.matchedSignals).toEqual(['social.has_whatsapp_link']);
     });
 

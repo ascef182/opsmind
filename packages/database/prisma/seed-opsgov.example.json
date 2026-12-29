@@ -1,0 +1,20 @@
+[
+  {
+    "cnae": "6201-5/01",
+    "description": "Desenvolvimento de programas de computador sob encomenda",
+    "isPrimary": true,
+    "revenueGroup": "TECNOLOGIA"
+  },
+  {
+    "cnae": "6204-0/00",
+    "description": "Consultoria em tecnologia da informação",
+    "isPrimary": false,
+    "revenueGroup": "TECNOLOGIA"
+  },
+  {
+    "cnae": "8599-6/04",
+    "description": "Treinamento em desenvolvimento profissional e gerencial",
+    "isPrimary": false,
+    "revenueGroup": "OUTROS"
+  }
+]

@@ -3,7 +3,7 @@ import { classifyBusinessWebsite } from './business-website';
 // Abordagem comercial do primeiro contato, decidida por regra a partir do que
 // a pesquisa realmente encontrou. O modelo de IA nunca escolhe a abordagem:
 // ele só escreve dentro dela, o que impede vender site para quem já tem um
-// bom e ZapDesk para quem não deu sinal de atender pelo WhatsApp.
+// bom e automação de WhatsApp para quem não deu sinal de atender pelo WhatsApp.
 export const OUTREACH_STRATEGIES = [
   'NO_WEBSITE',
   'OUTDATED_WEBSITE',
@@ -25,7 +25,7 @@ export const OUTREACH_STRATEGY_LABELS: Record<OutreachStrategy, string> = {
 };
 
 // Segmentos em que o cliente final costuma agendar e tirar dúvida pelo
-// WhatsApp. Para eles, sem site mas com WhatsApp conhecido, o ZapDesk é a
+// WhatsApp. Para eles, sem site mas com WhatsApp conhecido, a automação de WhatsApp é a
 // oferta de maior encaixe; para os demais (indústria, serviços B2B), o site.
 export const WHATSAPP_HEAVY_SEGMENTS: readonly string[] = [
   'academia',

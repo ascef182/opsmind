@@ -1,4 +1,4 @@
-# Acme Studio Revenue Engine — architecture and phased plan
+# Revenue Engine: architecture and phased plan
 
 > Status (2026-11-17): Phase 1 implemented on `feat/revenue-engine-fase1` (commits 433e929..b15aff9).
 > Deviation from 1.6: the funnel tab is a table (one row per stage) instead of 15 read-only columns.
@@ -12,7 +12,7 @@
 
 ## Context
 
-Acme Studio wants OpsMind to become its internal acquisition engine for US local businesses (dentists, roofing,
+The owner's company wants OpsMind to become its internal acquisition engine for US local businesses (dentists, roofing,
 HVAC, landscaping, etc.): research every day, score the opportunity, write research-based email outreach, read
 replies, generate a demo website for interested prospects, and hand a human a deal to close, with every cost
 measured. Humans approve anything that is sent or promised.
@@ -126,7 +126,7 @@ No external spend. Nothing here sends anything.
 ### 1.6 Web — `apps/web/app/organizations/[organizationId]/revenue/`
 
 - `layout.tsx` with link tabs copied from `finance/layout.tsx`: Visão geral, Pipeline, Custos, Configurações.
-  Header "Acme Studio Revenue Engine". One entry in `lib/nav-items.ts`.
+  Header "Revenue Engine". One entry in `lib/nav-items.ts`.
 - Move `KpiCard`, `DeltaBadge`, `buildDailySeries`, `computeDelta` out of `dashboard/page.tsx` into
   `components/dashboard/kpi.tsx` and reuse; charts from `components/ui/chart-card.tsx`.
 - Pipeline tab: 15 read-only columns with horizontal scroll (the deal Kanban stays the place to drag deals).
@@ -173,7 +173,7 @@ compliments, long first messages). Root cause: the v2 prompt required a "pain/co
 - Profiler for US sites: `/contact`, English patterns, new signal codes (parked/broken site, no booking or call
   CTA, social-only presence, slow or non-mobile page).
 - Integration: Apify mapping verified (2026-11-17) against existing runs of `compass/google-maps-extractor` in the
-  Acme Studio Apify account, at no cost. Fixed then: full state names normalised to abbreviations, `""` phone/website
+  company Apify account, at no cost. Fixed then: full state names normalised to abbreviations, `""` phone/website
   treated as absent, cost billed per returned place. Social-only "websites" (Facebook, Instagram,
   WhatsApp, link-in-bio) now count as no website and become a social link (`classifyBusinessWebsite`); 21
   existing leads that were wrongly DISQUALIFIED were reset to DISCOVERED for re-scoring.
@@ -203,7 +203,7 @@ SPF/DKIM/DMARC and inbound in Resend. Sending stays paused until all of this is 
 
 ## Phase 4 — email outreach and reply monitoring
 
-- Prompt: move the hardcoded Acme Studio lines in `outreach.service.ts` to org settings + `ServiceOffering`; English
+- Prompt: move the hardcoded company lines in `outreach.service.ts` to org settings + `ServiceOffering`; English
   for US leads; evidence from `LeadSignal.evidenceQuote/evidenceUrl` (Harvey Phase 4, still open); guardrails for
   English and a rule against claiming a site already exists.
 - Compliance: `SuppressionEntry` (email or domain) checked in `send()`; `List-Unsubscribe` header and a public
@@ -229,7 +229,7 @@ SPF/DKIM/DMARC and inbound in Resend. Sending stays paused until all of this is 
 - `WebsitePreviewProvider` interface with one implementation: brief from the research record, one of a few niche
   templates, standard-tier model fills copy and sections, static HTML stored in the bucket.
 - API-side `website-preview` consumer (AI consumers already live in the API). Served at a private token URL with
-  `noindex`, a visible "demo concept by Acme Studio" banner, strict CSP with no scripts, stock or placeholder imagery
+  `noindex`, a visible "demo concept by <company>" banner, strict CSP with no scripts, stock or placeholder imagery
   only (no prospect logos or photos), 30-day expiry.
 - Review screen: operator approves before the link can be shared; notification when ready.
 - Cost: roughly US$0.10–0.50 per preview. Acceptance: demo request to reviewed preview without manual steps other

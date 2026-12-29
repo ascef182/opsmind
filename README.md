@@ -167,6 +167,23 @@ pnpm test:e2e                              # needs Postgres + Redis
 pnpm --filter api eval                     # AI evaluation (needs ANTHROPIC_API_KEY and OPENAI_API_KEY)
 ```
 
+## Use it for your own company
+
+The application code has no company-specific data. Each organization brings its own:
+
+- **Company name:** the organization's name is what outreach drafts introduce ("I work at ...").
+- **Products:** the active service offerings you register in the app are what the AI may offer. The drafting
+  and review prompts are built from them, so a draft never mentions a product you don't sell.
+- **Tone:** an optional voice guide per organization, added after the fixed safety rules of the prompt.
+- **Company data for OpsGov:** pass your own CNAEs as a JSON file to the optional seed, following
+  [`seed-opsgov.example.json`](packages/database/prisma/seed-opsgov.example.json):
+
+```bash
+pnpm seed:opsgov -- --org <slug> --since 2026-01-01 --cnaes packages/database/prisma/seed-opsgov.local.json
+```
+
+`seed-opsgov.local.json` is git-ignored, so your real data stays on your machine.
+
 ## Documentation
 
 - [`CLAUDE.md`](CLAUDE.md): full architecture guide

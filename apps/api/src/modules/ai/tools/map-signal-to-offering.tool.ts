@@ -18,7 +18,7 @@ export interface MapSignalToOfferingInput {
 export class MapSignalToOfferingTool implements AiTool<MapSignalToOfferingInput> {
   readonly name = 'map_signal_to_offering';
   readonly description =
-    'Agrupa os sinais confirmados de um lead por oferta da Acme Studio sugerida, sempre com a evidência de cada sinal — use para explicar por que uma oferta foi sugerida, nunca para afirmar uma necessidade sem citar o sinal que a sustenta.';
+    'Agrupa os sinais confirmados de um lead por oferta sugerida da própria empresa, sempre com a evidência de cada sinal — use para explicar por que uma oferta foi sugerida, nunca para afirmar uma necessidade sem citar o sinal que a sustenta.';
   readonly inputSchema = {
     type: 'object',
     properties: {

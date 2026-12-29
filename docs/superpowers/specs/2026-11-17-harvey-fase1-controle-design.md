@@ -1,7 +1,7 @@
 # Harvey — Fase 1: Controle do agente (design)
 
 > Status: rascunho para revisão (2026-11-17). Nenhum código alterado.
-> Contexto: pedido "Revenue Engine 2.0 — Harvey como SDR autônomo da Acme Studio", fases 1–5 definidas pela
+> Contexto: pedido "Revenue Engine 2.0 — Harvey como SDR autônomo da empresa", fases 1–5 definidas pela
 > responsável. Este documento cobre só a Fase 1. Roadmap anterior (ainda válido nas partes não substituídas):
 > `docs/superpowers/plans/2026-11-17-revenue-engine-roadmap.md`.
 
@@ -271,7 +271,7 @@ eles não acontecem. É uma mudança de comportamento em relação a hoje.
 | Lead encontrado | ao criar lead novo | `research.lead_found` "Encontrou Smile Dental (novo lead)" | origem, campanha, data |
 | Análise de site | início de `processWebsiteProfileJob` | `research.site_analysis` "Analisando o site de Smile Dental" | sinais confirmados com citação e URL = gargalos identificados |
 | Qualificação | após `scoreLead()` | `qualification.score` "Smile Dental qualificado (72 pts)" | `reasons` do `scoreBreakdown` |
-| Comparação com produtos | após qualificar | `qualification.offering_match` "Comparando com os produtos Acme Studio → Website" | oferta sugerida e motivos da estratégia (`selectOutreachStrategy`) |
+| Comparação com produtos | após qualificar | `qualification.offering_match` "Comparando com os produtos da empresa → Website" | oferta sugerida e motivos da estratégia (`selectOutreachStrategy`) |
 | Abordagem | início do `OutreachAutodraftConsumer` | `outreach.draft` "Preparando abordagem para Smile Dental" | estratégia, versões geradas, nota de qualidade ou motivo de descarte |
 | Aguardando aprovação | rascunho salvo | `outreach.awaiting_approval` | link para a mensagem |
 | Envio | `OutreachDispatchService` (6.6) | `outreach.sent` / `outreach.send_blocked` | canal, motivo do bloqueio |
@@ -359,7 +359,7 @@ Nova aba **Harvey** como primeira aba de `revenue/` (`revenue/harvey`), e uma fa
 geral com link para ela.
 
 ```
-┌ Harvey · SDR da Acme Studio ─────────────────────────────────────────────┐
+┌ Harvey · SDR da empresa ─────────────────────────────────────────────┐
 │ ● PESQUISANDO   há 2h14 em execução (12 min pausado)    [Pausar] [Parar]│
 │ Fazendo agora:                                                          │
 │   ⟳ Pesquisando dentistas em Austin, TX                     há 40s      │

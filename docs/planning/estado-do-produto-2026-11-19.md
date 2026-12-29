@@ -120,7 +120,7 @@ Legenda:
 
 ## 3. O que construímos agora: OpsGov (branch `feat/opsgov`)
 
-O OpsGov é o espaço "empresa e conformidade" da Acme Studio (MEI hoje, ME em jan/2027) e a preparação para disputar
+O OpsGov é o espaço "empresa e conformidade" da organização e a preparação para disputar
 licitações. Regras em todo o módulo:
 
 - **Nada se apaga.** Toda mudança de cadastro, regime ou atividade fecha o período vigente e abre um novo, com data
@@ -188,7 +188,7 @@ funciona por dentro. Status de cada um:
 
 Agrupado por prioridade, do que bloqueia o uso real ao que é refinamento.
 
-### P0: bloqueia o uso real (mesmo só pela Acme Studio)
+### P0: bloqueia o uso real (mesmo só pela primeira organização)
 
 1. **Unificar o código e o banco** (seção 1). Sem isso, cada teste é feito num lugar diferente.
 2. **Deploy** (API, worker, web, Postgres com pgvector, Redis) com backup automático do banco. Os Dockerfiles ainda
@@ -241,7 +241,7 @@ Hoje o menu lista as funcionalidades na ordem em que foram construídas. Uma org
 
 ## 7. Decisões que dependem de você
 
-1. **O OpsMind é só da Acme Studio ou vai virar produto vendido?** Isso define se o P3 entra no plano e quanto investir
+1. **O OpsMind é só de uso interno ou vai virar produto vendido?** Isso define se o P3 entra no plano e quanto investir
    em onboarding e multiempresa.
 2. **Ordem: unificar primeiro?** A recomendação é unificar antes de continuar o OpsGov (Fase 6), para testar com os
    seus dados.

@@ -3,7 +3,7 @@ import { isWhatsappHeavySegment, selectOutreachStrategy } from './outreach-strat
 const base = { website: null, signalCodes: null, whatsappKnown: false, category: null, name: 'Negócio' };
 
 describe('selectOutreachStrategy', () => {
-  it('academia sem site e com WhatsApp recebe ZapDesk (caso Academia Exemplo)', () => {
+  it('academia sem site e com WhatsApp recebe automação de WhatsApp', () => {
     const result = selectOutreachStrategy({
       ...base,
       name: 'Academia Exemplo',
@@ -58,7 +58,7 @@ describe('selectOutreachStrategy', () => {
     expect(result.strategy).toBe('WEAK_CONVERSION');
   });
 
-  it('site bom com link de WhatsApp vira ZapDesk', () => {
+  it('site bom com link de WhatsApp vira automação de WhatsApp', () => {
     const result = selectOutreachStrategy({
       ...base,
       website: 'https://acme.com.br',

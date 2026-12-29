@@ -111,7 +111,7 @@ export function isCategoryOfDirection(category: FinancialCategory, direction: Fi
  * pt-BR um grupo de milhar tem SEMPRE 3 dígitos:
  *   "249,90" -> 24990 · "249.90" -> 24990 · "1.234" -> 123400
  *   "1.234,56" -> 123456 · "1,234.56" -> 123456 (formato en)
- * Ideia herdada do `parseReaisToCents` do ExampleCRM (MIT) — reescrita aqui.
+ * Ideia herdada de um `parseReaisToCents` de um projeto MIT anterior, reescrita aqui.
  * Devolve null quando não dá para ler um número não negativo.
  */
 export function parseReaisToCents(input: string): number | null {

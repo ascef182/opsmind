@@ -2,7 +2,7 @@
 
 ## Intenção e porquê
 
-Investigamos um concorrente (example-crm) buscando ideias pra melhorar o OpsMind.
+Investigamos um CRM open source concorrente buscando ideias pra melhorar o OpsMind.
 Três delas foram escolhidas pelo usuário para desenhar agora:
 
 1. **Radar de risco por etapa + reativação automática** — hoje um Deal pode ficar parado

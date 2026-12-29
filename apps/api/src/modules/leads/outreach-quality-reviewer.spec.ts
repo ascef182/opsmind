@@ -1,4 +1,4 @@
-import { OutreachQualityReviewer, parseQualityReview } from './outreach-quality-reviewer';
+import { buildSellerContext, OutreachQualityReviewer, parseQualityReview } from './outreach-quality-reviewer';
 
 const validJson = JSON.stringify({
   scores: {
@@ -43,6 +43,8 @@ describe('parseQualityReview', () => {
 describe('OutreachQualityReviewer', () => {
   const input = {
     organizationId: 'org-1',
+    organizationName: 'Empresa Exemplo',
+    sellerContext: 'Produtos da Empresa Exemplo: (1) Site profissional.',
     monthlyBudget: null,
     actor: { type: 'SYSTEM' } as const,
     leadId: 'lead-1',
@@ -83,5 +85,22 @@ describe('OutreachQualityReviewer', () => {
       status: 'UNREVIEWED',
       reason: 'Orçamento mensal de IA atingido',
     });
+  });
+});
+
+describe('buildSellerContext', () => {
+  it('lista as ofertas da organização em ordem, sem ponto duplicado', () => {
+    expect(
+      buildSellerContext('Empresa Exemplo', [
+        { name: 'Site profissional', description: 'Sites para pequenas empresas.' },
+        { name: 'App sob medida', description: null },
+      ]),
+    ).toBe('Produtos da Empresa Exemplo: (1) Site profissional, Sites para pequenas empresas; (2) App sob medida.');
+  });
+
+  it('sem ofertas cadastradas, não inventa produto', () => {
+    expect(buildSellerContext('Empresa Exemplo', [])).toBe(
+      'Produtos da Empresa Exemplo: as ofertas cadastradas na organização.',
+    );
   });
 });

@@ -23,7 +23,7 @@ export default function RevenueLayout({ children }: { children: React.ReactNode 
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
         <div>
-          <p className="text-label text-accent-500">Acme Studio</p>
+          <p className="text-label text-accent-500">Vendas</p>
           <h1 className="text-h1">Revenue Engine</h1>
         </div>
         <nav className="flex gap-1 overflow-x-auto border-b border-border" aria-label="Seções do Revenue Engine">
