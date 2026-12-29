@@ -24,7 +24,17 @@ export const envSchema = z.object({
   DATABASE_URL_APP: z.string().url().startsWith('postgresql://'),
 
   // Redis (BullMQ workers chegam na Fase 5; conexão já validada desde já)
-  REDIS_URL: z.string().url().startsWith('redis://'),
+  // rediss:// is the TLS form used by hosted Redis (Upstash, Redis Cloud).
+  REDIS_URL: z
+    .string()
+    .url()
+    .regex(/^rediss?:\/\//, 'REDIS_URL deve começar com redis:// ou rediss://'),
+  // Runs the BullMQ consumers inside the API process. Set to false on
+  // serverless hosts such as Vercel.
+  QUEUE_CONSUMERS_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
 
   // Auth
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET deve ter pelo menos 32 caracteres'),

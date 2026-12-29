@@ -72,6 +72,9 @@ export class OutreachAutodraftConsumer implements OnModuleInit, OnModuleDestroy 
   }
 
   onModuleInit(): void {
+    // Off on serverless hosts (Vercel), where nothing keeps a long-lived
+    // consumer alive; the standalone worker process handles the queue there.
+    if (!this.configService.get('QUEUE_CONSUMERS_ENABLED', { infer: true })) return;
     this.worker = new Worker<OutreachAutodraftJobData>(
       OUTREACH_AUTODRAFT_QUEUE,
       (job) => this.process(job),
