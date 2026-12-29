@@ -17,11 +17,11 @@ monorepo with two-layer tenant isolation and continuous AI evaluation.
 | | |
 |---|---|
 | Domain modules in the API | **23** |
-| Data models (Prisma) | **58**, all with Row-Level Security per organization |
+| Data models (Prisma) | **58**, with Row-Level Security per organization on the 52 business tables (the other 6 are global auth tables) |
 | AI agent tools | **21** |
 | Automated tests | **~1,360 cases** in 179 unit files and 18 e2e files (Jest) |
 | AI evaluation | 16 scenarios in 4 categories, including prompt injection |
-| Development | Aug to Nov 2026, 261 commits, built with Claude Code ([how](#how-i-used-claude-code)) |
+| Development | Aug to Dec 2026, 265 commits, built with Claude Code ([how](#how-i-used-claude-code)) |
 
 I use OpsMind every day in my freelance business: prospecting, proposals, contracts and finance run on it.
 
