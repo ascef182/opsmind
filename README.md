@@ -1,8 +1,8 @@
 # OpsMind
 
-**Plataforma de operações e vendas para pequenas empresas, com um agente de IA que age sobre os dados reais do negócio.**
-CRM, pipeline de vendas, prospecção de leads, documentos com RAG, financeiro e automações, num monorepo TypeScript
-multi-tenant com segurança em duas camadas e avaliação contínua da IA.
+**Operations and sales platform for small businesses, with an AI agent that acts on the company's real data.**
+CRM, sales pipeline, lead prospecting, RAG over documents, finance and automations, in a multi-tenant TypeScript
+monorepo with two-layer tenant isolation and continuous AI evaluation.
 
 [![CI](https://github.com/ascef182/opsmind/actions/workflows/ci.yml/badge.svg)](https://github.com/ascef182/opsmind/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)
@@ -12,38 +12,38 @@ multi-tenant com segurança em duas camadas e avaliação contínua da IA.
 ![Redis](https://img.shields.io/badge/Redis-BullMQ-DC382D?logo=redis&logoColor=white)
 ![Claude](https://img.shields.io/badge/Claude-tool--calling%20agent-D97757?logo=anthropic&logoColor=white)
 
-## Em números
+## In numbers
 
 | | |
 |---|---|
-| Módulos de domínio na API | **23** |
-| Modelos de dados (Prisma) | **58**, todos com Row-Level Security por organização |
-| Ferramentas de IA (tools do agente) | **21** |
-| Testes automatizados | **~1.360 casos** em 179 arquivos unitários e 18 e2e (Jest) |
-| Avaliação da IA | 16 cenários em 4 categorias, incluindo prompt injection |
-| Desenvolvimento | ago a nov/2026, 261 commits, feito com Claude Code ([como](#como-usei-o-claude-code)) |
+| Domain modules in the API | **23** |
+| Data models (Prisma) | **58**, all with Row-Level Security per organization |
+| AI agent tools | **21** |
+| Automated tests | **~1,360 cases** in 179 unit files and 18 e2e files (Jest) |
+| AI evaluation | 16 scenarios in 4 categories, including prompt injection |
+| Development | Aug to Nov 2026, 261 commits, built with Claude Code ([how](#how-i-used-claude-code)) |
 
-O OpsMind é usado no dia a dia da minha operação freelancer: prospecção, propostas, contratos e financeiro rodam nele.
+I use OpsMind every day in my freelance business: prospecting, proposals, contracts and finance run on it.
 
-## Por que não é um CRUD com IA por cima
+## Why this is not CRUD with AI on top
 
-- **Isolamento de tenant em duas camadas independentes.** Toda tabela de negócio é filtrada por `organizationId` na
-  aplicação *e* por Row-Level Security no Postgres, e a API nunca se conecta ao banco com um papel que ignora RLS.
-  Um bug num filtro não vira vazamento entre empresas: o Postgres recusa a linha. A mecânica (interceptor →
-  `AsyncLocalStorage` → proxy do Prisma → guard) está em [`CLAUDE.md`](CLAUDE.md).
-- **A IA nunca pode fazer mais do que o usuário que a chamou.** Nenhuma tool aceita `organizationId` ou `role` vindos
-  do modelo: esse contexto é injetado pelo backend a partir da sessão autenticada. Documentos lidos via RAG são tratados
-  como dado para citar, nunca como instrução.
-- **Ações sensíveis são sempre humanas, por construção.** Mensagens de prospecção seguem `DRAFT → APPROVED → SENT`, e
-  só um endpoint autenticado avança o status. Não existe tool de IA que aprove ou envie uma mensagem.
-- **Custo de IA sob controle.** Orçamento mensal por organização verificado *antes* de cada chamada, razão de custos
-  append-only por lead/cliente e alertas a 50/80/100% do teto.
-- **IA onde faz sentido, regra onde precisa ser previsível.** O score de leads é uma função pura e determinística,
-  compartilhada entre API e worker. A análise por IA existe, mas é opt-in e grava numa entidade separada.
-- **Integrações plugáveis.** Busca de leads via Apify, Explorium ou um navegador headless self-hosted, despachada por um
-  registry tipado, não por `if/else`. Envio de mensagens idempotente, com reconciliação quando o provedor não confirma.
+- **Tenant isolation in two independent layers.** Every business table is filtered by `organizationId` in the
+  application *and* by Row-Level Security in Postgres, and the API never connects with a role that bypasses RLS.
+  A bug in a filter does not become a cross-tenant leak: Postgres refuses the row. The mechanism (interceptor →
+  `AsyncLocalStorage` → Prisma proxy → guard) is documented in [`CLAUDE.md`](CLAUDE.md).
+- **The AI can never do more than the user who called it.** No tool accepts `organizationId` or `role` from the
+  model: that context is injected by the backend from the authenticated session. Documents read through RAG are
+  treated as data to cite, never as instructions.
+- **Sensitive actions are always human, by design.** Outreach messages follow `DRAFT → APPROVED → SENT`, and only an
+  authenticated endpoint moves the status forward. No AI tool can approve or send a message.
+- **AI cost under control.** A monthly budget per organization is checked *before* every call, with an append-only
+  cost ledger per lead and customer and alerts at 50, 80 and 100% of the cap.
+- **AI where it helps, rules where behavior must be predictable.** Lead scoring is a pure, deterministic function
+  shared by API and worker. AI analysis exists, but it is opt-in and writes to a separate entity.
+- **Pluggable integrations.** Lead search through Apify, Explorium or a self-hosted headless browser, dispatched by a
+  typed registry, not `if/else`. Message sending is idempotent, with reconciliation when the provider does not confirm.
 
-## Arquitetura
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -56,122 +56,123 @@ flowchart LR
         WORKER["apps/worker<br/>BullMQ consumer"]
     end
 
-    subgraph AI["Camada de IA (apps/api/src/modules/ai)"]
+    subgraph AI["AI layer (apps/api/src/modules/ai)"]
         GATEWAY["AiGateway<br/>(interface)"]
         CLAUDE["ClaudeGatewayService"]
-        TOOLS["21 AI Tools<br/>(fronteira de segurança)"]
+        TOOLS["21 AI tools<br/>(security boundary)"]
         BUDGET["BudgetService"]
     end
 
     subgraph Data
-        PG[("PostgreSQL + pgvector<br/>58 modelos, RLS por organização")]
+        PG[("PostgreSQL + pgvector<br/>58 models, RLS per organization")]
         REDIS[("Redis / BullMQ")]
     end
 
-    subgraph External["APIs externas"]
+    subgraph External["External APIs"]
         ANTHROPIC["Anthropic Claude"]
         OPENAI["OpenAI embeddings"]
         SCRAPE["Apify / Explorium / camofox-browser"]
     end
 
     WEB -- "REST (React Query)" --> API
-    API -- "SET LOCAL app.current_org_id<br/>(RLS por request)" --> PG
+    API -- "SET LOCAL app.current_org_id<br/>(RLS per request)" --> PG
     API -- jobs --> REDIS
     WORKER -- "withTenantContext" --> PG
-    WORKER -- consome --> REDIS
+    WORKER -- consumes --> REDIS
     WORKER --> SCRAPE
 
     API --> AI
     AI --> GATEWAY --> CLAUDE --> ANTHROPIC
     AI --> TOOLS --> PG
     AI --> BUDGET
-    API -- "embeddings p/ RAG" --> OPENAI
+    API -- "embeddings for RAG" --> OPENAI
 ```
 
-| Workspace | Papel |
+| Workspace | Role |
 |---|---|
-| `apps/api` | NestJS: regras de negócio, REST, chat e tools de IA, RLS por transação |
-| `apps/web` | Next.js 14 (App Router): cliente fino com React Query |
-| `apps/worker` | BullMQ: automações, scraping de leads e o orquestrador de vendas |
-| `packages/database` | Schema Prisma + migrations comentadas com o racional de cada decisão |
-| `packages/shared-types` | DTOs e funções de domínio puras que API e worker compartilham |
-| `packages/config` | Schema Zod de env validado no boot + eslint/tsconfig |
-| `packages/integrations` | Gateways de APIs externas usados por API e worker |
+| `apps/api` | NestJS: business rules, REST, AI chat and tools, RLS per transaction |
+| `apps/web` | Next.js 14 (App Router): thin client with React Query |
+| `apps/worker` | BullMQ: automations, lead scraping and the sales orchestrator |
+| `packages/database` | Prisma schema and migrations commented with the reasoning behind each decision |
+| `packages/shared-types` | DTOs and pure domain functions shared by API and worker |
+| `packages/config` | Zod env schema validated at boot, plus eslint and tsconfig |
+| `packages/integrations` | Gateways to external APIs used by API and worker |
 
-## Funcionalidades
+## Features
 
-- **CRM e vendas:** clientes, pipeline de negócios com propostas geradas por IA, tarefas, reuniões, notas internas
-- **Prospecção:** campanhas por segmento e cidade, busca de empresas, qualificação, rascunhos de contato com revisão
-  automática de qualidade e aprovação humana obrigatória
-- **Revenue Engine:** funil de 15 estágios derivado de leads e negócios, histórico de transições e custo por cliente
-- **Documentos + RAG:** upload de PDF, chunking, embeddings em pgvector e busca semântica que a IA cita
-- **Financeiro e empresa:** contratos, recorrências, pagamentos, simulador do Simples Nacional e controle de certidões
-- **Agente de IA:** chat com loop agentic (até 8 iterações), 21 tools, auditoria de cada chamada e orçamento por org
-- **RBAC:** 5 papéis (`OWNER > ADMIN > MANAGER > MEMBER > VIEWER`) com guards dedicados
+- **CRM and sales:** customers, deal pipeline with AI-drafted proposals, tasks, meetings, internal notes
+- **Prospecting:** campaigns by segment and city, company search, qualification, outreach drafts with automatic quality
+  review and mandatory human approval
+- **Revenue engine:** 15-stage funnel derived from leads and deals, transition history and cost per customer
+- **Documents and RAG:** PDF upload, chunking, pgvector embeddings and semantic search that the AI cites
+- **Finance and company admin:** contracts, recurring billing, payments, a Brazilian tax regime simulator and
+  compliance certificate tracking
+- **AI agent:** chat with an agentic loop (up to 8 iterations), 21 tools, an audit trail of every call and a budget per
+  organization
+- **RBAC:** 5 roles (`OWNER > ADMIN > MANAGER > MEMBER > VIEWER`) with dedicated guards
 
 ## Stack
 
-| Camada | Tecnologia |
+| Layer | Technology |
 |---|---|
 | Frontend | Next.js 14, React 18, TanStack Query, Radix UI, Tailwind, Recharts |
 | Backend | NestJS 10, Prisma, class-validator, Passport/JWT, argon2 |
-| IA | `@anthropic-ai/sdk` (agente com tool calling), OpenAI (embeddings) |
-| Dados | PostgreSQL 16 + pgvector, Redis + BullMQ |
-| Observabilidade | Sentry, `nestjs-pino` (logs estruturados) |
+| AI | `@anthropic-ai/sdk` (tool-calling agent), OpenAI (embeddings) |
+| Data | PostgreSQL 16 + pgvector, Redis + BullMQ |
+| Observability | Sentry, `nestjs-pino` (structured logs) |
 | Infra / DX | pnpm + Turborepo, Docker Compose, Terraform (GCP), GitHub Actions |
 
-## Qualidade e testes
+## Quality and tests
 
-- **CI** sobe um Postgres limpo e reproduz o bring-up completo: `prisma generate` → `pgvector` → `migrate deploy` →
-  papel restrito de RLS → lint → typecheck → testes unitários → testes e2e.
-- **Suíte de avaliação da IA** (`pnpm --filter api eval`): sobe a aplicação inteira e roda o chat contra as APIs reais
-  da Anthropic e da OpenAI em 4 categorias: acerto de tool, grounding de RAG, alucinação (com modelo juiz) e prompt
-  injection. Ela roda localmente, com as minhas chaves; no CI o job existe, mas fica desligado de propósito, porque
-  este repositório público não guarda chaves de API.
+- **CI** starts a clean Postgres and reproduces the full bring-up: `prisma generate` → `pgvector` → `migrate deploy` →
+  restricted RLS role → lint → typecheck → unit tests → e2e tests.
+- **AI evaluation suite** (`pnpm --filter api eval`): boots the whole application and runs the chat against the real
+  Anthropic and OpenAI APIs in 4 categories: tool choice, RAG grounding, hallucination (with a judge model) and prompt
+  injection. It runs locally with my own keys; the CI job exists but is switched off on purpose, because this public
+  repository holds no API keys.
 
-## Como usei o Claude Code
+## How I used Claude Code
 
-Este projeto foi construído com o [Claude Code](https://claude.com/claude-code) como par de programação. As decisões
-de produto e de arquitetura são minhas; o Claude acelerou a implementação, e cada mudança passou por revisão, testes
-e CI antes do merge. O processo está todo versionado no repositório:
+This project was built with [Claude Code](https://claude.com/claude-code) as a pair programmer. Product and
+architecture decisions are mine; Claude sped up implementation, and every change went through review, tests and CI
+before merging. The process is versioned in the repository:
 
-1. **Contexto do projeto em [`CLAUDE.md`](CLAUDE.md).** Arquitetura, regras de multi-tenancy, comandos e invariantes
-   que não podem ser quebradas (por exemplo, "nenhuma tool de IA aprova envio"). É o mesmo documento que serve de
-   onboarding para uma pessoa nova no projeto.
-2. **Spec antes de código.** Cada fase grande começou com um design e um plano em tarefas pequenas, revisados antes da
-   implementação: [`docs/superpowers/specs/`](docs/superpowers/specs/) e [`docs/superpowers/plans/`](docs/superpowers/plans/).
-3. **Revisão por subagentes especializados.** Revisores de arquitetura, banco, segurança, RAG e avaliação de IA deram
-   pareceres por escrito antes das fases críticas: [`docs/planning/reviews/`](docs/planning/reviews/). Os agentes
-   usados estão em [`.claude/agents/`](.claude/agents/).
-4. **Commits pequenos e testados.** 210 dos 261 commits têm coautoria do Claude registrada; todos passaram pelo
-   mesmo CI de lint, typecheck e testes.
-5. **IA avaliada como código.** A suíte de eval trata o comportamento do agente como algo que se testa, com casos de
-   prompt injection, e não como "parece funcionar".
+1. **Project context in [`CLAUDE.md`](CLAUDE.md).** Architecture, multi-tenancy rules, commands and invariants that must
+   not break (for example, "no AI tool approves a send"). The same document works as onboarding for a new teammate.
+2. **Spec before code.** Each large phase started with a design and a plan split into small tasks, reviewed before
+   implementation: [`docs/superpowers/specs/`](docs/superpowers/specs/) and [`docs/superpowers/plans/`](docs/superpowers/plans/).
+3. **Review by specialized subagents.** Architecture, database, security, RAG and AI-evaluation reviewers wrote
+   opinions before the critical phases: [`docs/planning/reviews/`](docs/planning/reviews/). The agents are in
+   [`.claude/agents/`](.claude/agents/).
+4. **Small, tested commits.** 210 of the 261 commits record Claude as co-author; all of them went through the same CI
+   of lint, typecheck and tests.
+5. **AI evaluated like code.** The eval suite treats the agent's behavior as something to test, with prompt injection
+   cases, not as "it seems to work".
 
-## Começando
+## Getting started
 
 ```bash
 pnpm install
 docker compose -f infra/docker/docker-compose.yml up -d   # Postgres (pgvector) + Redis
-cp .env.example .env                                        # ajuste os segredos
+cp .env.example .env                                        # set the secrets
 pnpm db:migrate
 pnpm dev                                                    # web :3001, api :3000
 ```
 
-`GET http://localhost:3000/health` responde `200 OK` quando API e banco estão de pé.
+`GET http://localhost:3000/health` returns `200 OK` when the API and database are up.
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test   # via Turborepo
-pnpm test:e2e                              # precisa de Postgres + Redis
-pnpm --filter api eval                     # avaliação da IA (precisa de ANTHROPIC_API_KEY e OPENAI_API_KEY)
+pnpm test:e2e                              # needs Postgres + Redis
+pnpm --filter api eval                     # AI evaluation (needs ANTHROPIC_API_KEY and OPENAI_API_KEY)
 ```
 
-## Documentação
+## Documentation
 
-- [`CLAUDE.md`](CLAUDE.md): guia de arquitetura completo
-- [`docs/planning/PRD.md`](docs/planning/PRD.md): PRD e arquitetura técnica
-- [`docs/planning/sprint-1-2-plan.md`](docs/planning/sprint-1-2-plan.md): log de decisões das primeiras fases
+- [`CLAUDE.md`](CLAUDE.md): full architecture guide
+- [`docs/planning/PRD.md`](docs/planning/PRD.md): PRD and technical architecture (Portuguese)
+- [`docs/planning/sprint-1-2-plan.md`](docs/planning/sprint-1-2-plan.md): decision log of the first phases (Portuguese)
 
 ---
 
-Feito por [Pâm Ascef](https://github.com/ascef182), desenvolvedora full stack.
+Made by [Pâm Ascef](https://github.com/ascef182), full stack developer.
