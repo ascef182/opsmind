@@ -6,6 +6,15 @@ import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/infrastructure/database/prisma.service';
 import { registerUser } from './helpers/auth';
 
+// Datas de teste relativas ao dia de hoje, para o teste não expirar com o calendário.
+const isoDaysFromToday = (days: number): string => {
+  const d = new Date();
+  d.setUTCHours(12, 0, 0, 0);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+const brDate = (iso: string): string => iso.split('-').reverse().join('/');
+
 // OpsGov contra Postgres real: histórico por vigência (nunca sobrescrito),
 // barreira de sobreposição no banco e isolamento entre organizações (RLS).
 describe('OpsGov (e2e)', () => {
@@ -427,10 +436,13 @@ describe('OpsGov (e2e)', () => {
         .set(org.auth)
         .send({ cnae: '7319-0/02', description: 'Documentos', isPrimary: true, validFrom: '2024-03-01' })
         .expect(201);
+      // Datas relativas a hoje: a certidão vale hoje, mas vence antes da sessão.
+      const certValidUntil = isoDaysFromToday(30);
+      const sessionDate = isoDaysFromToday(40);
       await http()
         .post(`${root}/compliance/certificates`)
         .set(org.auth)
-        .send({ type: 'CND_FEDERAL', issuedOn: '2026-06-01', validUntil: '2026-12-01' })
+        .send({ type: 'CND_FEDERAL', issuedOn: isoDaysFromToday(-150), validUntil: certValidUntil })
         .expect(201);
       const atestado = await http()
         .post(`${root}/technical-certificates`)
@@ -441,7 +453,7 @@ describe('OpsGov (e2e)', () => {
       const created = await http()
         .post(`${root}/procurement`)
         .set(org.auth)
-        .send({ agency: 'Prefeitura de Exemplo', modality: 'PREGAO_ELETRONICO', object: 'Tradução', processNumber: '90001/2026', sessionDate: '2026-12-10' })
+        .send({ agency: 'Prefeitura de Exemplo', modality: 'PREGAO_ELETRONICO', object: 'Tradução', processNumber: '90001/2026', sessionDate })
         .expect(201);
       const id = created.body.id as string;
       expect(created.body).toEqual(expect.objectContaining({ status: 'RADAR', nextStatuses: ['ANALISE', 'DESCARTADA'] }));
@@ -469,17 +481,17 @@ describe('OpsGov (e2e)', () => {
       // A certidão vale hoje mas vence antes da sessão: bloqueia.
       let detail = await http().get(`${root}/procurement/${id}`).set(org.auth).expect(200);
       expect(detail.body.readiness).toEqual(
-        expect.objectContaining({ referenceDate: '2026-12-10', metCount: 2, total: 4, score: 50, ready: false }),
+        expect.objectContaining({ referenceDate: sessionDate, metCount: 2, total: 4, score: 50, ready: false }),
       );
       expect(detail.body.readiness.blockers).toEqual([
-        'CND Federal: Vence em 01/12/2026, antes da sessão',
+        `CND Federal: Vence em ${brDate(certValidUntil)}, antes da sessão`,
         'Declaração ME/EPP: Pendente',
       ]);
 
       await http()
         .post(`${root}/compliance/certificates`)
         .set(org.auth)
-        .send({ type: 'CND_FEDERAL', issuedOn: '2026-11-15', validUntil: '2027-05-14' })
+        .send({ type: 'CND_FEDERAL', issuedOn: isoDaysFromToday(-1), validUntil: isoDaysFromToday(180) })
         .expect(201);
       await http().patch(`${reqs}/${decl.body.id}`).set(org.auth).send({ manuallyMet: true }).expect(200);
       detail = await http().get(`${root}/procurement/${id}`).set(org.auth).expect(200);
